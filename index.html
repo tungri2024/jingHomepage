@@ -38,6 +38,18 @@
             border-bottom: 1px solid rgba(96, 165, 250, 0.18);
             backdrop-filter: blur(14px);
         }
+        .notice-header.closed {
+            display: none;
+        }
+        body.notice-closed {
+            padding-top: 64px;
+        }
+        body.notice-closed .main-header {
+            top: 0;
+        }
+        body.notice-closed .nav-menu {
+            top: 64px;
+        }
         .notice-label {
             position: relative;
             z-index: 2;
@@ -56,8 +68,6 @@
             box-shadow: 12px 0 24px rgba(8, 8, 12, 0.75);
             cursor: pointer;
         }
-        .notice-chevron { transition: transform 0.22s ease; }
-        .notice-header.expanded .notice-chevron { transform: rotate(180deg); }
         .notice-track {
             position: relative;
             min-width: 0;
@@ -66,6 +76,20 @@
             overflow: hidden;
             mask-image: linear-gradient(to right, transparent, black 18px, black calc(100% - 18px), transparent);
         }
+        .notice-bar-close {
+            width: 42px;
+            height: 42px;
+            flex: 0 0 42px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: 0;
+            border-left: 1px solid var(--glass-border);
+            background: rgba(8, 8, 12, 0.96);
+            color: var(--text-dim);
+            cursor: pointer;
+        }
+        .notice-bar-close:hover { color: white; }
         .notice-marquee {
             position: absolute;
             left: 100%;
@@ -83,6 +107,9 @@
             color: #dbeafe;
             font-size: 0.86rem;
             white-space: nowrap;
+            border: 0;
+            background: transparent;
+            cursor: pointer;
         }
         .notice-header:hover .notice-marquee {
             animation-play-state: paused;
@@ -93,26 +120,36 @@
         }
         .notice-panel {
             position: fixed;
-            top: 42px;
-            right: 28px;
+            inset: 0;
             z-index: 1190;
-            width: min(520px, calc(100% - 56px));
-            max-height: 240px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
             padding: 18px;
-            overflow-y: auto;
-            border: 1px solid rgba(96, 165, 250, 0.22);
-            border-radius: 0 0 16px 16px;
-            background: rgba(10, 12, 22, 0.98);
-            box-shadow: 0 18px 45px rgba(0, 0, 0, 0.42);
+            background: rgba(0, 0, 0, 0.72);
+            backdrop-filter: blur(8px);
             opacity: 0;
             visibility: hidden;
-            transform: translateY(-8px);
+            transition: 0.22s ease;
+        }
+        .notice-dialog {
+            width: min(520px, calc(100% - 36px));
+            max-height: 70vh;
+            overflow-y: auto;
+            padding: 20px;
+            border: 1px solid rgba(96, 165, 250, 0.28);
+            border-radius: 18px;
+            background: linear-gradient(145deg, rgba(20, 28, 50, 0.98), rgba(10, 12, 22, 0.98));
+            box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
+            transform: translateY(10px) scale(0.98);
             transition: 0.22s ease;
         }
         .notice-panel.open {
             opacity: 1;
             visibility: visible;
-            transform: translateY(0);
+        }
+        .notice-panel.open .notice-dialog {
+            transform: translateY(0) scale(1);
         }
         .notice-panel-header {
             display: flex;
@@ -763,12 +800,6 @@
             }
             .notice-label { padding: 0 12px; }
             .notice-item { padding: 0 28px; }
-            .notice-panel {
-                top: 42px;
-                right: 12px;
-                left: 12px;
-                width: auto;
-            }
             .main-header { padding: 0 16px; }
             .nav-menu {
                 top: 106px;
@@ -820,25 +851,29 @@
 </head>
 <body>
     <header class="notice-header" aria-label="Activity notice">
-        <button class="notice-label" id="noticeToggle" type="button" aria-expanded="false" aria-controls="noticePanel">
+        <div class="notice-label" aria-label="Notice">
             <i data-lucide="bell" size="15"></i>
             <span>お知らせ</span>
-            <i class="notice-chevron" data-lucide="chevron-down" size="14"></i>
-        </button>
+        </div>
         <div class="notice-track">
             <div class="notice-marquee" id="noticeMarquee">
-                <span class="notice-item">お知らせを読み込んでいます...</span>
+                <button class="notice-item" type="button" id="noticeTextButton">お知らせを読み込んでいます...</button>
             </div>
         </div>
+        <button class="notice-bar-close" id="noticeBarClose" type="button" aria-label="Close notice bar">
+            <i data-lucide="x" size="15"></i>
+        </button>
     </header>
     <aside class="notice-panel" id="noticePanel" aria-label="Notice details">
-        <div class="notice-panel-header">
-            <strong>お知らせ</strong>
-            <button class="notice-close" id="noticeClose" type="button" aria-label="Close notice">
-                <i data-lucide="x" size="16"></i>
-            </button>
+        <div class="notice-dialog" role="dialog" aria-modal="true" aria-labelledby="noticeDialogTitle">
+            <div class="notice-panel-header">
+                <strong id="noticeDialogTitle">お知らせ</strong>
+                <button class="notice-close" id="noticeClose" type="button" aria-label="Close notice">
+                    <i data-lucide="x" size="16"></i>
+                </button>
+            </div>
+            <div class="notice-panel-body" id="noticePanelBody">お知らせを読み込んでいます...</div>
         </div>
-        <div class="notice-panel-body" id="noticePanelBody">お知らせを読み込んでいます...</div>
     </aside>
 
     <header class="main-header" aria-label="Main navigation">
@@ -977,7 +1012,7 @@
                     </div>
                 </div>
                 <aside class="slot-panel" id="slotPanel">
-                    <h3 id="slotTitle">Available time slots</h3>
+                    <h3 id="slotTitle">Loading...</h3>
                     <div class="slot-list" id="slotList">
                         <div class="slot-empty">Select a date.</div>
                     </div>
@@ -1069,6 +1104,7 @@
         document.addEventListener('keydown', event => {
             if (event.key === 'Escape') {
                 setMenu(false);
+                setNoticePanel(false);
             }
         });
 
@@ -1113,10 +1149,8 @@
 
         function setNoticePanel(open) {
             const noticeHeader = document.querySelector('.notice-header');
-            const noticeToggle = document.getElementById('noticeToggle');
             const noticePanel = document.getElementById('noticePanel');
             noticeHeader.classList.toggle('expanded', open);
-            noticeToggle.setAttribute('aria-expanded', String(open));
             noticePanel.classList.toggle('open', open);
             if (open) {
                 document.getElementById('noticePanelBody').textContent = currentNoticeText;
@@ -1128,8 +1162,9 @@
             currentNoticeText = text;
             const safeText = escapeHtml(text);
             document.getElementById('noticeMarquee').innerHTML =
-                `<span class="notice-item">${safeText}</span>`;
+                `<button class="notice-item" type="button" id="noticeTextButton">${safeText}</button>`;
             document.getElementById('noticePanelBody').textContent = text;
+            document.getElementById('noticeTextButton').addEventListener('click', () => setNoticePanel(true));
         }
 
         async function loadNoticeHeader() {
@@ -1143,6 +1178,7 @@
         }
 
         const calendarEndpoint = 'https://rv.fujimino.fyi/api/public/group-activities/46/calendar';
+        const dailySlotsEndpoint = 'https://rv.fujimino.fyi/api/public/group-activities/46/daily-slots';
         let selectedCalendarDate = '';
         const today = new Date();
         const todayDate =
@@ -1191,8 +1227,11 @@
         function renderSelectedSlots(data) {
             const title = document.getElementById('slotTitle');
             const list = document.getElementById('slotList');
-            const date = selectedCalendarDate || data.selectedDate;
-            title.textContent = date ? `Available times — ${date}` : 'Available time slots';
+            const date = selectedCalendarDate;
+            const activityTitle = data.activity?.title?.trim();
+            title.textContent = activityTitle
+                ? (date ? `${activityTitle} — ${date}` : activityTitle)
+                : (date ? date : '');
 
             let slots = data.selectedDateSlots || [];
             if ((!Array.isArray(slots) || !slots.length) && Array.isArray(data.dailySlots)) {
@@ -1205,7 +1244,9 @@
                 });
             }
             if (!Array.isArray(slots) || !slots.length) {
-                list.innerHTML = '<div class="slot-empty">No available time slots.</div>';
+                list.innerHTML = selectedCalendarDate
+                    ? '<div class="slot-empty">No available time slots.</div>'
+                    : '<div class="slot-empty">Select an available date.</div>';
                 return;
             }
 
@@ -1238,16 +1279,28 @@
 
             try {
                 const data = await fetchJson(`${calendarEndpoint}?${params.toString()}`);
+                if (date) {
+                    try {
+                        const dailyData = await fetchJson(
+                            `${dailySlotsEndpoint}?date=${encodeURIComponent(date)}`
+                        );
+                        data.selectedDate = dailyData.date || date;
+                        data.selectedDateSlots = Array.isArray(dailyData.slots)
+                            ? dailyData.slots
+                            : [];
+                    } catch (error) {
+                        data.selectedDate = date;
+                    }
+                }
                 if (!date) {
                     const calendar = Array.isArray(data.calendar) ? data.calendar : [];
                     const todayOrLater =
                         calendar.find(day => day.available && day.date >= todayDate);
                     const firstAvailable =
                         todayOrLater || calendar.find(day => day.available);
-                    const todayInMonth = calendar.find(day => day.date === todayDate);
                     selectedCalendarDate =
                         month === currentMonth
-                            ? (todayOrLater?.date || todayInMonth?.date || '')
+                            ? (todayOrLater?.date || '')
                             : (firstAvailable?.date || '');
                     if (selectedCalendarDate && selectedCalendarDate !== data.selectedDate) {
                         const selectedParams = new URLSearchParams({ month, date: selectedCalendarDate });
@@ -1269,23 +1322,47 @@
         renderNoticeHeader('hi!');
         loadNoticeHeader();
 
-        const noticeToggle = document.getElementById('noticeToggle');
         const noticeClose = document.getElementById('noticeClose');
-        noticeToggle.addEventListener('click', () => {
-            setNoticePanel(noticeToggle.getAttribute('aria-expanded') !== 'true');
-        });
+        const noticeBarClose = document.getElementById('noticeBarClose');
+        document.getElementById('noticeTextButton').addEventListener('click', () => setNoticePanel(true));
         noticeClose.addEventListener('click', () => setNoticePanel(false));
-        document.addEventListener('click', event => {
-            const noticeHeader = document.querySelector('.notice-header');
-            const noticePanel = document.getElementById('noticePanel');
-            if (!noticeHeader.contains(event.target) && !noticePanel.contains(event.target)) {
-                setNoticePanel(false);
-            }
+        noticeBarClose.addEventListener('click', () => {
+            document.querySelector('.notice-header').classList.add('closed');
+            document.body.classList.add('notice-closed');
+            setNoticePanel(false);
+        });
+        document.getElementById('noticePanel').addEventListener('click', event => {
+            if (event.target.id === 'noticePanel') setNoticePanel(false);
         });
 
         const now = new Date();
         const currentMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
         document.getElementById('calendarMonth').value = currentMonth;
+
+        async function findNextAvailableMonth(startMonth) {
+            const [year, month] = startMonth.split('-').map(Number);
+            for (let offset = 0; offset < 12; offset++) {
+                const target = new Date(year, month - 1 + offset, 1);
+                const targetMonth =
+                    `${target.getFullYear()}-${String(target.getMonth() + 1).padStart(2, '0')}`;
+                try {
+                    const data = await fetchJson(
+                        `${calendarEndpoint}?month=${encodeURIComponent(targetMonth)}`
+                    );
+                    const availableDay = Array.isArray(data.calendar)
+                        ? data.calendar.find(day => day.available)
+                        : null;
+                    if (availableDay) {
+                        document.getElementById('calendarMonth').value = targetMonth;
+                        await loadCalendar(targetMonth, availableDay.date);
+                        return;
+                    }
+                } catch (error) {
+                    continue;
+                }
+            }
+            await loadCalendar(startMonth);
+        }
 
         function changeCalendarMonth(offset) {
             const input = document.getElementById('calendarMonth');
@@ -1295,18 +1372,18 @@
                 `${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, '0')}`;
             input.value = nextMonth;
             selectedCalendarDate = '';
-            loadCalendar(nextMonth);
+            findNextAvailableMonth(nextMonth);
         }
 
         document.getElementById('calendarMonth').addEventListener('change', event => {
             const month = event.target.value;
             selectedCalendarDate = '';
-            loadCalendar(month);
+            findNextAvailableMonth(month);
         });
         document.getElementById('calendarPrevious').addEventListener('click', () => changeCalendarMonth(-1));
         document.getElementById('calendarNext').addEventListener('click', () => changeCalendarMonth(1));
         selectedCalendarDate = '';
-        loadCalendar(currentMonth);
+        findNextAvailableMonth(currentMonth);
 
         function openModal(id) {
             const modal = document.getElementById(id);
@@ -1335,6 +1412,7 @@
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') {
                 document.querySelectorAll('.modal-overlay').forEach(m => closeModal(m.id));
+                setNoticePanel(false);
             }
         });
     </script>
