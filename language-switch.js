@@ -414,6 +414,19 @@
             weekdays.forEach((element, index) => {
                 if (dictionary.weekday[index]) element.textContent = dictionary.weekday[index];
             });
+
+            const monthInput = document.getElementById('calendarMonth');
+            const monthDisplay = document.getElementById('calendarMonthDisplay');
+            if (monthInput && monthDisplay && monthInput.value) {
+                const [year, month] = monthInput.value.split('-').map(Number);
+                if (year && month) {
+                    const locale = lang === 'zh' ? 'zh-CN' : lang === 'hi' ? 'hi-IN' : 'en-US';
+                    monthDisplay.textContent = new Intl.DateTimeFormat(locale, {
+                        year: 'numeric',
+                        month: 'long'
+                    }).format(new Date(year, month - 1, 1));
+                }
+            }
         };
         window.translateStaticContent = translateStaticContent;
         translateStaticContent();
