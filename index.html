@@ -18,12 +18,181 @@
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', -apple-system, sans-serif; }
-        body { background-color: var(--bg-dark); color: var(--text-main); min-height: 100vh; display: flex; align-items: center; justify-content: center; overflow-x: hidden; }
+        html { scroll-behavior: smooth; }
+        #intro, #works { scroll-margin-top: 120px; }
+        body { background-color: var(--bg-dark); color: var(--text-main); min-height: 100vh; display: flex; align-items: center; justify-content: center; overflow-x: hidden; padding-top: 106px; }
+
+        /* Fixed scrolling notice header */
+        .notice-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 1200;
+            width: 100%;
+            height: 42px;
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            overflow: hidden;
+            background: rgba(8, 8, 12, 0.94);
+            border-bottom: 1px solid rgba(96, 165, 250, 0.18);
+            backdrop-filter: blur(14px);
+        }
+        .notice-label {
+            position: relative;
+            z-index: 2;
+            height: 42px;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            flex: 0 0 auto;
+            padding: 0 18px;
+            background: linear-gradient(135deg, var(--primary-blue), var(--accent-purple));
+            color: white;
+            font-size: 0.78rem;
+            font-weight: 800;
+            letter-spacing: 0.8px;
+            box-shadow: 12px 0 24px rgba(8, 8, 12, 0.75);
+        }
+        .notice-track {
+            position: relative;
+            min-width: 0;
+            flex: 1;
+            height: 42px;
+            overflow: hidden;
+            mask-image: linear-gradient(to right, transparent, black 18px, black calc(100% - 18px), transparent);
+        }
+        .notice-marquee {
+            position: absolute;
+            left: 0;
+            top: 0;
+            display: inline-flex;
+            width: max-content;
+            animation: notice-scroll 24s linear infinite;
+            will-change: transform;
+        }
+        .notice-item {
+            display: inline-flex;
+            align-items: center;
+            height: 42px;
+            padding: 0 54px;
+            color: #dbeafe;
+            font-size: 0.86rem;
+            white-space: nowrap;
+        }
+        .notice-header:hover .notice-marquee {
+            animation-play-state: paused;
+        }
+        @keyframes notice-scroll {
+            from { transform: translateX(0); }
+            to { transform: translateX(-50%); }
+        }
+
+        /* Main navigation header */
+        .main-header {
+            position: fixed;
+            top: 42px;
+            left: 0;
+            z-index: 1100;
+            width: 100%;
+            height: 64px;
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 28px;
+            background: rgba(5, 5, 5, 0.82);
+            border-bottom: 1px solid var(--glass-border);
+            backdrop-filter: blur(16px);
+        }
+        .main-header-brand {
+            color: white;
+            text-decoration: none;
+            font-size: 1rem;
+            font-weight: 800;
+            letter-spacing: 0.4px;
+        }
+        .main-header-brand span {
+            color: #60a5fa;
+        }
+        .menu-toggle {
+            width: 44px;
+            height: 44px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.04);
+            cursor: pointer;
+            transition: 0.25s ease;
+        }
+        .menu-toggle span {
+            width: 21px;
+            height: 2px;
+            border-radius: 2px;
+            background: white;
+            transition: 0.25s ease;
+        }
+        .menu-toggle:hover,
+        .menu-toggle[aria-expanded="true"] {
+            border-color: var(--primary-blue);
+            background: rgba(59, 130, 246, 0.12);
+        }
+        .menu-toggle[aria-expanded="true"] span:nth-child(1) {
+            transform: translateY(7px) rotate(45deg);
+        }
+        .menu-toggle[aria-expanded="true"] span:nth-child(2) {
+            opacity: 0;
+        }
+        .menu-toggle[aria-expanded="true"] span:nth-child(3) {
+            transform: translateY(-7px) rotate(-45deg);
+        }
+        .nav-menu {
+            position: fixed;
+            top: 106px;
+            right: 28px;
+            z-index: 1090;
+            width: 240px;
+            padding: 10px;
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            background: rgba(12, 12, 16, 0.96);
+            backdrop-filter: blur(18px);
+            box-shadow: 0 18px 50px rgba(0, 0, 0, 0.38);
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-8px) scale(0.98);
+            transition: 0.22s ease;
+        }
+        .nav-menu.open {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0) scale(1);
+        }
+        .nav-menu a {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 13px 14px;
+            border-radius: 10px;
+            color: var(--text-dim);
+            text-decoration: none;
+            transition: 0.2s ease;
+        }
+        .nav-menu a:hover,
+        .nav-menu a:focus-visible {
+            color: white;
+            background: rgba(59, 130, 246, 0.1);
+            outline: none;
+        }
         
         .container { width: 100%; max-width: 1000px; padding: 60px 20px; position: relative; z-index: 1; }
         
         /* Header / Profile Area */
-        header { text-align: center; margin-bottom: 60px; display: flex; flex-direction: column; align-items: center; }
+        .container > header#intro { text-align: center; margin-bottom: 60px; display: flex; flex-direction: column; align-items: center; }
         
         .profile-avatar {
             width: 130px;
@@ -254,20 +423,409 @@
         }
         .video-container video { width: 100%; height: 100%; border: none; }
         .modal-header { margin-bottom: 20px; padding-right: 40px; }
+
+        /* Live API Showcase */
+        .api-section {
+            margin-top: 70px;
+            padding: 30px;
+            background: linear-gradient(145deg, rgba(20, 20, 25, 0.9), rgba(12, 12, 18, 0.72));
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+        }
+        .api-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+        .api-heading h2 {
+            font-size: 1.7rem;
+            background: linear-gradient(to right, #60a5fa, #c084fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .api-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-dim);
+            font-size: 0.78rem;
+            white-space: nowrap;
+        }
+        .api-status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--gold);
+            box-shadow: 0 0 12px rgba(251, 191, 36, 0.8);
+        }
+        .api-status.loaded .api-status-dot {
+            background: #34d399;
+            box-shadow: 0 0 12px rgba(52, 211, 153, 0.8);
+        }
+        .api-status.error .api-status-dot {
+            background: #fb7185;
+            box-shadow: 0 0 12px rgba(251, 113, 133, 0.8);
+        }
+        .activity-summary {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        .summary-card, .api-resource, .api-endpoint {
+            background: rgba(255, 255, 255, 0.035);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+        }
+        .summary-card { padding: 16px; min-width: 0; }
+        .summary-card span {
+            display: block;
+            color: var(--text-dim);
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-bottom: 7px;
+        }
+        .summary-card strong {
+            display: block;
+            font-size: 1rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .api-notice {
+            margin-bottom: 20px;
+            padding: 14px 16px;
+            border-left: 3px solid var(--primary-blue);
+            border-radius: 10px;
+            background: rgba(59, 130, 246, 0.07);
+            color: var(--text-dim);
+            line-height: 1.6;
+        }
+        .api-resource-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+        .api-resource { overflow: hidden; }
+        .api-resource h3 {
+            margin: 0;
+            padding: 14px 16px;
+            font-size: 0.95rem;
+            border-bottom: 1px solid var(--glass-border);
+        }
+        .api-resource-body {
+            min-height: 150px;
+            max-height: 260px;
+            overflow-y: auto;
+        }
+        .resource-item {
+            padding: 12px 16px;
+            color: var(--text-dim);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.045);
+            line-height: 1.5;
+        }
+        .resource-item:last-child { border-bottom: none; }
+        .resource-item img {
+            display: block;
+            width: 100%;
+            height: 110px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            background: #111;
+        }
+        .resource-item strong { color: white; }
+        .resource-link {
+            display: inline-block;
+            margin-top: 7px;
+            color: #93c5fd;
+            text-decoration: none;
+            font-size: 0.78rem;
+        }
+        .calendar-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+        .calendar-controls input {
+            color: white;
+            color-scheme: dark;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            border-radius: 10px;
+            padding: 9px 11px;
+        }
+        .api-calendar {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 6px;
+            margin-bottom: 20px;
+        }
+        .calendar-day {
+            min-height: 54px;
+            padding: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 9px;
+            color: var(--text-dim);
+            background: rgba(255, 255, 255, 0.025);
+            text-align: right;
+            font-size: 0.78rem;
+        }
+        .calendar-day.available {
+            border-color: rgba(52, 211, 153, 0.25);
+            background: rgba(52, 211, 153, 0.07);
+            color: #a7f3d0;
+        }
+        .api-endpoints {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+        .api-endpoint {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 12px 14px;
+        }
+        .api-endpoint-info { min-width: 0; }
+        .api-endpoint-info strong {
+            display: block;
+            font-size: 0.82rem;
+            margin-bottom: 4px;
+        }
+        .api-endpoint-info code {
+            display: block;
+            color: var(--text-dim);
+            font-size: 0.68rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .copy-link {
+            flex: 0 0 auto;
+            border: 1px solid var(--glass-border);
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--text-dim);
+            border-radius: 8px;
+            padding: 7px 9px;
+            cursor: pointer;
+            font-size: 0.72rem;
+        }
+        .copy-link:hover { color: white; border-color: var(--primary-blue); }
         
         @media (max-width: 640px) {
-            header h1 { font-size: 2.5rem; }
-            .project-bar { padding: 20px; }
-            .project-name { font-size: 1.2rem; }
-            .icon-box { margin-right: 15px; width: 40px; height: 40px; }
-            .contact-info { gap: 10px; }
+            body { padding-top: 106px; }
+            .container {
+                max-width: 100%;
+                padding: 24px 14px 40px;
+            }
+            .container > header#intro {
+                margin-bottom: 36px;
+            }
+            .profile-avatar {
+                width: 104px;
+                height: 104px;
+                margin-bottom: 18px;
+            }
+            .container > header#intro h1,
+            header h1 { font-size: 2.25rem; }
+            .subtitle {
+                max-width: 280px;
+                font-size: 0.92rem;
+                line-height: 1.5;
+            }
+            .contact-info {
+                width: 100%;
+                max-width: 360px;
+                gap: 8px;
+                margin-top: 18px;
+            }
+            .contact-link {
+                flex: 1 1 auto;
+                justify-content: center;
+                min-width: 0;
+                padding: 9px 10px;
+                font-size: 0.78rem;
+            }
+            .contact-link:first-child {
+                flex-basis: 100%;
+            }
+            .project-stack { gap: 12px; }
+            .project-bar {
+                align-items: flex-start;
+                padding: 16px;
+                border-radius: 16px;
+            }
+            .project-bar:hover {
+                transform: none;
+            }
+            .project-name {
+                font-size: 1.05rem;
+                line-height: 1.3;
+            }
+            .project-desc {
+                font-size: 0.86rem;
+                line-height: 1.45;
+            }
+            .icon-box {
+                flex: 0 0 42px;
+                width: 42px;
+                height: 42px;
+                margin-right: 12px;
+            }
+            .title-group {
+                min-width: 0;
+                flex: 1;
+            }
+            .tag-group {
+                gap: 5px;
+                margin-bottom: 7px;
+            }
+            .tag {
+                max-width: 100%;
+                padding: 3px 7px;
+                font-size: 0.58rem;
+                line-height: 1.25;
+            }
+            .arrow {
+                margin-left: 6px;
+                align-self: center;
+            }
             .gallery-grid { grid-template-columns: 1fr; }
+            .modal-content {
+                width: calc(100% - 24px);
+                max-height: 82vh;
+                padding: 20px 16px;
+                border-radius: 18px;
+            }
+            .modal-header {
+                padding-right: 38px;
+            }
+            .api-section {
+                margin-top: 36px;
+                padding: 18px 12px;
+                border-radius: 18px;
+            }
+            .api-heading {
+                align-items: flex-start;
+                margin-bottom: 16px;
+            }
+            .api-heading h2 {
+                font-size: 1.35rem;
+            }
+            .api-status {
+                max-width: 130px;
+                font-size: 0.68rem;
+                white-space: normal;
+                text-align: right;
+            }
+            .activity-summary {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 8px;
+            }
+            .summary-card {
+                padding: 12px 10px;
+            }
+            .summary-card strong {
+                font-size: 0.88rem;
+            }
+            .api-resource-grid,
+            .api-endpoints {
+                grid-template-columns: minmax(0, 1fr);
+                width: 100%;
+                max-width: 100%;
+                overflow: hidden;
+            }
+            .api-endpoint {
+                min-width: 0;
+                width: 100%;
+            }
+            .api-endpoint-info {
+                max-width: calc(100% - 58px);
+            }
+            .api-resource-body {
+                max-height: 220px;
+            }
+            .api-calendar { gap: 3px; }
+            .calendar-day {
+                min-height: 40px;
+                padding: 5px 3px;
+                font-size: 0.68rem;
+            }
+            .calendar-controls {
+                align-items: stretch;
+                flex-direction: column;
+            }
+            .calendar-controls input {
+                width: 100%;
+            }
+            .api-endpoint {
+                padding: 10px;
+            }
+            .notice-label { padding: 0 12px; }
+            .notice-label span { display: none; }
+            .notice-item { padding: 0 28px; }
+            .main-header { padding: 0 16px; }
+            .nav-menu {
+                top: 106px;
+                right: 16px;
+                left: 16px;
+                width: auto;
+            }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .notice-marquee { animation-duration: 60s; }
         }
     </style>
 </head>
 <body>
+    <header class="notice-header" aria-label="Activity notice">
+        <div class="notice-label">
+            <i data-lucide="bell" size="15"></i>
+            <span>お知らせ</span>
+        </div>
+        <div class="notice-track">
+            <div class="notice-marquee" id="noticeMarquee">
+                <span class="notice-item">お知らせを読み込んでいます...</span>
+                <span class="notice-item" aria-hidden="true">お知らせを読み込んでいます...</span>
+            </div>
+        </div>
+    </header>
+
+    <header class="main-header" aria-label="Main navigation">
+        <a class="main-header-brand" href="#intro" aria-label="Sissie Qu home">
+            Sissie <span>Qu</span>
+        </a>
+        <button class="menu-toggle" id="menuToggle" type="button" aria-expanded="false" aria-controls="navMenu" aria-label="Open navigation menu">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+    </header>
+
+    <nav class="nav-menu" id="navMenu" aria-label="Page sections">
+        <a href="#intro">
+            <i data-lucide="user-round" size="17"></i>
+            <span>个人介绍</span>
+        </a>
+        <a href="#works">
+            <i data-lucide="folder-kanban" size="17"></i>
+            <span>我的作品</span>
+        </a>
+        <a href="documents.html" target="_blank" rel="noopener">
+            <i data-lucide="file-text" size="17"></i>
+            <span>文档共有</span>
+        </a>
+    </nav>
+
     <div class="container">
-        <header>
+        <header id="intro">
             <div class="profile-avatar">
                 <img src="my_avatar.jpg" alt="Sissie Qu">
             </div>
@@ -291,7 +849,7 @@
             </div>
         </header>
 
-        <div class="project-stack">
+        <div class="project-stack" id="works">
             <!-- Highlighted Project: CoopSync AI -->
             <div class="project-bar winner-tier" onclick="openModal('demoModal')">
                 <div class="icon-box ai-accent"><i data-lucide="trophy"></i></div>
@@ -352,6 +910,48 @@
                 <div class="arrow"><i data-lucide="chevron-right"></i></div>
             </a>
         </div>
+
+        <section class="api-section" aria-labelledby="api-title">
+            <div class="api-heading">
+                <h2 id="api-title">Live Public API</h2>
+                <div class="api-status" id="apiStatus">
+                    <span class="api-status-dot"></span>
+                    <span id="apiStatusText">Connecting...</span>
+                </div>
+            </div>
+
+            <div class="activity-summary" id="activitySummary">
+                <div class="summary-card"><span>Activity</span><strong id="activityTitle">Loading...</strong></div>
+                <div class="summary-card"><span>Location</span><strong id="activityLocation">-</strong></div>
+                <div class="summary-card"><span>Participants</span><strong id="activityPeople">-</strong></div>
+                <div class="summary-card"><span>Price</span><strong id="activityPrice">-</strong></div>
+            </div>
+
+            <div class="api-notice" id="activityNotice">Loading notice...</div>
+
+            <div class="api-resource-grid">
+                <article class="api-resource">
+                    <h3>Images</h3>
+                    <div class="api-resource-body" id="imagesList">Loading...</div>
+                </article>
+                <article class="api-resource">
+                    <h3>Events</h3>
+                    <div class="api-resource-body" id="eventsList">Loading...</div>
+                </article>
+                <article class="api-resource">
+                    <h3>Documents</h3>
+                    <div class="api-resource-body" id="documentsList">Loading...</div>
+                </article>
+            </div>
+
+            <div class="calendar-controls">
+                <strong style="font-size: 0.85rem;">Calendar</strong>
+                <input type="month" id="calendarMonth" aria-label="Calendar month">
+            </div>
+            <div class="api-calendar" id="apiCalendar">Loading calendar...</div>
+
+            <div class="api-endpoints" id="apiEndpoints"></div>
+        </section>
     </div>
 
     <!-- Video Demo Modal -->
@@ -409,6 +1009,267 @@
 
     <script>
         lucide.createIcons();
+
+        const menuToggle = document.getElementById('menuToggle');
+        const navMenu = document.getElementById('navMenu');
+
+        function setMenu(open) {
+            menuToggle.setAttribute('aria-expanded', String(open));
+            menuToggle.setAttribute('aria-label', open ? 'Close navigation menu' : 'Open navigation menu');
+            navMenu.classList.toggle('open', open);
+        }
+
+        menuToggle.addEventListener('click', () => {
+            setMenu(menuToggle.getAttribute('aria-expanded') !== 'true');
+        });
+
+        navMenu.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', () => setMenu(false));
+        });
+
+        document.addEventListener('click', event => {
+            if (!navMenu.contains(event.target) && !menuToggle.contains(event.target)) {
+                setMenu(false);
+            }
+        });
+
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape') {
+                setMenu(false);
+            }
+        });
+
+        const publicBase = 'https://rv.fujimino.fyi/api/public/group-activities/46';
+        const publicV2Base = 'https://rv.fujimino.fyi/api/public/v2/group-activities/46';
+
+        const apiEndpoints = [
+            ['Activity detail', `${publicBase}/detail`],
+            ['Notice', `${publicBase}/notice`],
+            ['Calendar v1', `${publicBase}/calendar`],
+            ['Calendar v2', `${publicV2Base}/calendar`],
+            ['Daily slots v1', `${publicBase}/daily-slots?date=YYYY-MM-DD`],
+            ['Daily slots v2', `${publicV2Base}/daily-slots?date=YYYY-MM-DD`],
+            ['Image list', `${publicBase}/images`],
+            ['Image by ID', `${publicBase}/images/{imageId}`],
+            ['Event list', `${publicBase}/events`],
+            ['Event image', `${publicBase}/events/{apiId}/image`],
+            ['Document list', `${publicBase}/documents`],
+            ['Document file', `${publicBase}/documents/{documentId}/file`]
+        ];
+
+        function escapeHtml(value) {
+            return String(value ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function setApiStatus(state, text) {
+            const status = document.getElementById('apiStatus');
+            status.className = `api-status ${state}`;
+            document.getElementById('apiStatusText').textContent = text;
+        }
+
+        async function fetchJson(url) {
+            let response;
+            try {
+                response = await fetch(url, {
+                    headers: { 'Accept': 'application/json' },
+                    cache: 'no-store',
+                    signal: AbortSignal.timeout(8000)
+                });
+            } catch (error) {
+                const proxyUrl = `https://r.jina.ai/http://${url.replace(/^https?:\/\//, '')}`;
+                response = await fetch(proxyUrl, {
+                    cache: 'no-store',
+                    signal: AbortSignal.timeout(12000)
+                });
+            }
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            const contentType = response.headers.get('content-type') || '';
+            if (contentType.includes('application/json')) return response.json();
+            const text = await response.text();
+            try {
+                return JSON.parse(text);
+            } catch (error) {
+                const jsonMatch = text.match(/\{[\s\S]*\}/);
+                if (!jsonMatch) throw new Error('API response is not JSON');
+                return JSON.parse(jsonMatch[0]);
+            }
+        }
+
+        function renderEndpoints() {
+            const container = document.getElementById('apiEndpoints');
+            container.innerHTML = apiEndpoints.map(([name, url]) => `
+                <div class="api-endpoint">
+                    <div class="api-endpoint-info">
+                        <strong>${escapeHtml(name)}</strong>
+                        <code>${escapeHtml(url)}</code>
+                    </div>
+                    <button class="copy-link" type="button" data-url="${escapeHtml(url)}" aria-label="Copy ${escapeHtml(name)} URL">
+                        Open
+                    </button>
+                </div>
+            `).join('');
+
+            container.querySelectorAll('.copy-link').forEach(button => {
+                button.addEventListener('click', async () => {
+                    const url = button.dataset.url
+                        .replace('{imageId}', '20')
+                        .replace('{apiId}', '16')
+                        .replace('{documentId}', '12')
+                        .replace('YYYY-MM-DD', new Date().toISOString().slice(0, 10));
+                    window.open(url, '_blank', 'noopener,noreferrer');
+                });
+            });
+        }
+
+        function renderImages(images) {
+            const container = document.getElementById('imagesList');
+            if (!Array.isArray(images) || !images.length) {
+                container.textContent = 'No images';
+                return;
+            }
+            container.innerHTML = images.map(image => `
+                <div class="resource-item">
+                    <img src="${escapeHtml(image.imageUrl)}" alt="${escapeHtml(image.originalName)}">
+                    <strong>${escapeHtml(image.originalName)}</strong>
+                    <br><a class="resource-link" href="${escapeHtml(image.imageUrl)}" target="_blank" rel="noreferrer">View image</a>
+                </div>
+            `).join('');
+        }
+
+        function renderEvents(events) {
+            const container = document.getElementById('eventsList');
+            if (!Array.isArray(events) || !events.length) {
+                container.textContent = 'No events';
+                return;
+            }
+            container.innerHTML = events.map(event => `
+                <div class="resource-item">
+                    ${event.imageUrl ? `<img src="${escapeHtml(event.imageUrl)}" alt="${escapeHtml(event.title)}">` : ''}
+                    <strong>${escapeHtml(event.title)}</strong>
+                    <br>${escapeHtml(event.eventDate || 'Date TBD')}${event.eventTime ? ` · ${escapeHtml(event.eventTime)}` : ''}
+                    ${event.location ? `<br>${escapeHtml(event.location)}` : ''}
+                    ${event.notes ? `<br>${escapeHtml(event.notes)}` : ''}
+                </div>
+            `).join('');
+        }
+
+        function renderDocuments(documents) {
+            const container = document.getElementById('documentsList');
+            if (!Array.isArray(documents) || !documents.length) {
+                container.textContent = 'No documents';
+                return;
+            }
+            container.innerHTML = documents.map(document => `
+                <div class="resource-item">
+                    <strong>${escapeHtml(document.title)}</strong>
+                    ${document.description ? `<br>${escapeHtml(document.description)}` : ''}
+                    <br><a class="resource-link" href="${escapeHtml(document.fileUrl)}" target="_blank" rel="noreferrer">
+                        ${escapeHtml(document.originalName)}
+                    </a>
+                </div>
+            `).join('');
+        }
+
+        function renderNoticeHeader(notice) {
+            const text = notice?.trim() || 'お知らせを取得できませんでした';
+            const safeText = escapeHtml(text);
+            document.getElementById('noticeMarquee').innerHTML =
+                `<span class="notice-item">${safeText}</span>` +
+                `<span class="notice-item" aria-hidden="true">${safeText}</span>`;
+        }
+
+        async function loadNoticeHeader() {
+            const noticeUrl = `${publicBase}/notice`;
+            try {
+                const data = await fetchJson(noticeUrl);
+                renderNoticeHeader(data.notice);
+            } catch (error) {
+                renderNoticeHeader('hi!');
+            }
+        }
+
+        function renderCalendar(calendar) {
+            const container = document.getElementById('apiCalendar');
+            if (!Array.isArray(calendar) || !calendar.length) {
+                container.textContent = 'No calendar data';
+                return;
+            }
+            container.innerHTML = calendar.map(day => `
+                <div class="calendar-day ${day.available ? 'available' : ''}" title="${escapeHtml(day.statusLabel)}">
+                    ${escapeHtml(day.day)}
+                </div>
+            `).join('');
+        }
+
+        async function loadCalendar(month) {
+            try {
+                const data = await fetchJson(`${publicV2Base}/calendar?month=${encodeURIComponent(month)}`);
+                renderCalendar(data.calendar);
+            } catch (error) {
+                document.getElementById('apiCalendar').innerHTML =
+                    '<span style="grid-column: 1/-1; color: var(--text-dim);">Calendar unavailable. Open the API endpoint below for the raw response.</span>';
+            }
+        }
+
+        async function loadPublicApi() {
+            renderEndpoints();
+            const now = new Date();
+            const month = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+            document.getElementById('calendarMonth').value = month;
+
+            const requests = {
+                detail: fetchJson(`${publicBase}/detail`),
+                notice: fetchJson(`${publicBase}/notice`),
+                images: fetchJson(`${publicBase}/images`),
+                events: fetchJson(`${publicBase}/events`),
+                documents: fetchJson(`${publicBase}/documents`)
+            };
+            const results = await Promise.allSettled(Object.values(requests));
+            const values = Object.keys(requests);
+            const data = {};
+            results.forEach((result, index) => {
+                data[values[index]] = result.status === 'fulfilled' ? result.value : null;
+            });
+
+            if (data.detail) {
+                document.getElementById('activityTitle').textContent = data.detail.title || 'HP';
+                document.getElementById('activityLocation').textContent = data.detail.location || '-';
+                document.getElementById('activityPeople').textContent =
+                    `${data.detail.joinedPeople ?? 0} / ${data.detail.maxPeople ?? '-'}`;
+                document.getElementById('activityPrice').textContent =
+                    data.detail.price == null ? '-' : `¥${data.detail.price}`;
+            }
+            document.getElementById('activityNotice').textContent =
+                data.notice?.notice ? data.notice.notice : 'お知らせを取得できませんでした';
+            renderNoticeHeader(data.notice?.notice);
+            renderImages(data.images);
+            renderEvents(data.events?.events);
+            renderDocuments(data.documents?.documents);
+
+            const successCount = results.filter(result => result.status === 'fulfilled').length;
+            if (successCount === results.length) {
+                setApiStatus('loaded', 'Public API connected');
+            } else if (successCount > 0) {
+                setApiStatus('', 'Partially available');
+            } else {
+                setApiStatus('error', 'Browser access restricted');
+            }
+
+            await loadCalendar(month);
+        }
+
+        document.getElementById('calendarMonth').addEventListener('change', event => {
+            loadCalendar(event.target.value);
+        });
+
+        renderNoticeHeader('hi!');
+        loadNoticeHeader();
+        loadPublicApi();
 
         function openModal(id) {
             const modal = document.getElementById(id);
