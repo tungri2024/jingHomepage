@@ -1,0 +1,46 @@
+# Sissie Qu
+
+Sissie Qu is a Computer Engineering student at the University of Waterloo in Waterloo, Ontario, Canada.
+
+## Summary
+
+Sissie Qu works across software engineering, backend development, CAD and manufacturing automation, AI tooling, computer vision, and technical project development.
+
+## Experience
+
+- KnowYi Technologies Inc.: Full-stack Engineer, April 2026 to present. CAD automation testing, complex STEP model validation, dataset organization, and Git collaboration.
+- RP Technology Limited: Engineer Intern, May 2025 to September 2025. CATIA V5 parametric and assembly design, Visual Studio CATIA add-ins, macros, and engineering workflow automation.
+
+## Education
+
+- University of Waterloo
+- Bachelor of Applied Science, Computer Engineering
+
+## Core areas
+
+- Backend development
+- CAD and CATIA V5
+- Manufacturing automation
+- AI tooling
+- Computer vision
+- Full-stack web development
+
+## Projects
+
+- CoopSync AI
+- Mechanical claw and CATIA V5 design
+- AI cargo scanning system
+- 2D Unity platformer
+- GPA calculator
+
+## Public pages
+
+- https://sissiequ.fujimino.fyi/
+- https://sissiequ.fujimino.fyi/personal.html
+- https://sissiequ.fujimino.fyi/works.html
+- https://sissiequ.fujimino.fyi/documents.html
+
+## Profiles
+
+- LinkedIn: https://www.linkedin.com/in/sissie-qu-136864384
+- GitHub: https://github.com/sissiequ
