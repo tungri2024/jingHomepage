@@ -613,6 +613,20 @@
             font-size: 0.62rem;
             color: var(--text-dim);
         }
+        .calendar-day.skeleton { pointer-events: none; }
+        .calendar-skeleton-bar {
+            display: block;
+            width: 58%;
+            height: 6px;
+            margin-top: 10px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, rgba(148, 163, 184, 0.08), rgba(148, 163, 184, 0.25), rgba(148, 163, 184, 0.08));
+            background-size: 200% 100%;
+            animation: calendar-skeleton-pulse 1.2s ease-in-out infinite;
+        }
+        @keyframes calendar-skeleton-pulse {
+            to { background-position: -200% 0; }
+        }
         .calendar-day.available .calendar-day-status,
         .calendar-day.selected .calendar-day-status {
             color: #e0e7ff;
@@ -1287,10 +1301,63 @@
 
         const calendarEndpoint = 'https://rv.fujimino.fyi/api/public/v2/group-activities/46/calendar';
         const dailySlotsEndpoint = 'https://rv.fujimino.fyi/api/public/v2/group-activities/46/daily-slots';
+        const calendarCachePrefix = 'calendar-v2-46-';
+        const calendarCacheMaxAge = 5 * 60 * 1000;
+        const calendarDataByMonth = new Map();
         let selectedCalendarDate = '';
+        let calendarRequestId = 0;
+        let dailySlotsRequestId = 0;
         const today = new Date();
         const todayDate =
             `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+
+        function readCalendarCache(month) {
+            try {
+                const cached = JSON.parse(localStorage.getItem(`${calendarCachePrefix}${month}`) || 'null');
+                if (!cached || Date.now() - cached.savedAt > calendarCacheMaxAge ||
+                    !Array.isArray(cached.data?.calendar)) {
+                    return null;
+                }
+                return cached.data;
+            } catch (error) {
+                console.warn('Unable to read cached calendar data.', error);
+                return null;
+            }
+        }
+
+        function writeCalendarCache(month, data) {
+            if (!Array.isArray(data.calendar)) return;
+            try {
+                localStorage.setItem(`${calendarCachePrefix}${month}`, JSON.stringify({
+                    savedAt: Date.now(),
+                    data
+                }));
+            } catch (error) {
+                console.warn('Unable to save calendar data to local storage.', error);
+            }
+        }
+
+        function renderCalendarSkeleton(month) {
+            const grid = document.getElementById('calendarDays');
+            const [year, monthNumber] = month.split('-').map(Number);
+            const firstDay = new Date(year, monthNumber - 1, 1).getDay();
+            const daysInMonth = new Date(year, monthNumber, 0).getDate();
+            const cells = [];
+
+            for (let index = 0; index < firstDay; index++) {
+                cells.push('<div class="calendar-day empty" aria-hidden="true"></div>');
+            }
+            for (let day = 1; day <= daysInMonth; day++) {
+                cells.push(`
+                    <div class="calendar-day skeleton" aria-hidden="true">
+                        <span class="calendar-day-number">${day}</span>
+                        <span class="calendar-skeleton-bar"></span>
+                    </div>
+                `);
+            }
+            grid.innerHTML = cells.join('');
+            grid.setAttribute('aria-busy', 'true');
+        }
 
         function renderCalendar(data) {
             const grid = document.getElementById('calendarDays');
@@ -1300,6 +1367,7 @@
             const firstDay = new Date(year, monthNumber - 1, 1).getDay();
 
             grid.innerHTML = '';
+            grid.removeAttribute('aria-busy');
             for (let index = 0; index < firstDay; index++) {
                 const blank = document.createElement('div');
                 blank.className = 'calendar-day empty';
@@ -1333,22 +1401,43 @@
             window.translateStaticContent?.();
         }
 
+        function getCalendarSlots(data, date) {
+            if (Array.isArray(data.dailySlots)) {
+                return { slots: data.dailySlots, found: true };
+            }
+            if (data.dailySlots && typeof data.dailySlots === 'object' &&
+                Object.prototype.hasOwnProperty.call(data.dailySlots, date)) {
+                return {
+                    slots: Array.isArray(data.dailySlots[date]) ? data.dailySlots[date] : [],
+                    found: true
+                };
+            }
+            if (data.selectedDate === date && Array.isArray(data.selectedDateSlots)) {
+                return { slots: data.selectedDateSlots, found: true };
+            }
+            return { slots: [], found: false };
+        }
+
         function renderSelectedSlots(data) {
             const title = document.getElementById('slotTitle');
             const list = document.getElementById('slotList');
             const date = selectedCalendarDate;
-            let slots = Array.isArray(data.selectedDateSlots) ? data.selectedDateSlots : [];
-            if ((!Array.isArray(slots) || !slots.length) && Array.isArray(data.dailySlots)) {
-                slots = data.dailySlots;
-            }
-            if ((!Array.isArray(slots) || !slots.length) && data.dailySlots && typeof data.dailySlots === 'object') {
-                const dateSlots = data.dailySlots[date];
-                slots = Array.isArray(dateSlots) ? dateSlots : [];
-            }
+            const { slots, found: hasDateSlots } = getCalendarSlots(data, date);
             const slotTitles = [...new Set(
                 slots.map(slot => slot.title?.trim()).filter(Boolean)
             )];
             title.textContent = date || slotTitles[0] || '';
+
+            if (date && !hasDateSlots) {
+                list.innerHTML = `
+                    <div class="slot-empty slot-api-loading" role="status" aria-live="polite">
+                        <span class="api-spinner" aria-hidden="true"></span>
+                        <span>Loading...</span>
+                    </div>
+                `;
+                window.translateStaticContent?.();
+                return;
+            }
 
             if (!Array.isArray(slots) || !slots.length) {
                 list.innerHTML = selectedCalendarDate
@@ -1382,18 +1471,9 @@
             );
         }
 
-        function showCalendarLoading(date) {
-            const grid = document.getElementById('calendarDays');
+        function showSlotLoading(date) {
             const title = document.getElementById('slotTitle');
             const list = document.getElementById('slotList');
-            if (!date) {
-                grid.innerHTML = `
-                    <div class="calendar-api-loading" role="status" aria-live="polite">
-                        <span class="api-spinner" aria-hidden="true"></span>
-                        <span>Loading calendar...</span>
-                    </div>
-                `;
-            }
             title.textContent = date || '';
             list.innerHTML = `
                 <div class="slot-empty slot-api-loading" role="status" aria-live="polite">
@@ -1404,61 +1484,181 @@
             window.translateStaticContent?.();
         }
 
-        async function loadCalendar(month, date) {
-            const grid = document.getElementById('calendarDays');
-            showCalendarLoading(date);
-            const params = new URLSearchParams();
-            if (month) params.set('month', month);
-            if (date) params.set('date', date);
+        function getInitialCalendarDate(data, month) {
+            const calendar = Array.isArray(data.calendar) ? data.calendar : [];
+            const todayOrLater = calendar.find(day => day.available && day.date >= todayDate);
+            const firstAvailable = todayOrLater || calendar.find(day => day.available);
+            return month === currentMonth ? (todayOrLater?.date || '') : (firstAvailable?.date || '');
+        }
+
+        async function loadDailySlots(month, date, data, showLoading) {
+            const requestId = ++dailySlotsRequestId;
+            if (showLoading) showSlotLoading(date);
 
             try {
-                const data = await fetchJson(`${calendarEndpoint}?${params.toString()}`);
-                if (date) {
-                    try {
-                        const dailyData = await fetchJson(
-                            `${dailySlotsEndpoint}?date=${encodeURIComponent(date)}`
-                        );
-                        data.selectedDate = dailyData.date || date;
-                        if (Array.isArray(dailyData.slots) &&
-                            (dailyData.slots.length || !Array.isArray(data.selectedDateSlots))) {
-                            data.selectedDateSlots = dailyData.slots;
-                        }
-                    } catch (dailySlotsError) {
-                        console.warn('Unable to load daily slots; using calendar response.', dailySlotsError);
-                    }
+                const dailyData = await fetchJson(
+                    `${dailySlotsEndpoint}?date=${encodeURIComponent(date)}`
+                );
+                if (requestId !== dailySlotsRequestId ||
+                    document.getElementById('calendarMonth').value !== month ||
+                    selectedCalendarDate !== date) {
+                    return;
                 }
-                if (!date) {
-                    const calendar = Array.isArray(data.calendar) ? data.calendar : [];
-                    const todayOrLater =
-                        calendar.find(day => day.available && day.date >= todayDate);
-                    const firstAvailable =
-                        todayOrLater || calendar.find(day => day.available);
-                    selectedCalendarDate =
-                        month === currentMonth
-                            ? (todayOrLater?.date || '')
-                            : (firstAvailable?.date || '');
-                    if (selectedCalendarDate) {
-                        await loadCalendar(month, selectedCalendarDate);
-                        return;
-                    }
-                    if (!selectedCalendarDate && month === currentMonth) {
-                        const [year, monthNumber] = month.split('-').map(Number);
-                        const next = new Date(year, monthNumber, 1);
-                        const nextMonth =
-                            `${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, '0')}`;
-                        findNextAvailableMonth(nextMonth);
-                        return;
-                    }
-                } else {
-                    selectedCalendarDate = date;
+
+                const calendarData = data || calendarDataByMonth.get(month);
+                if (!calendarData || !Array.isArray(dailyData.slots)) {
+                    throw new Error('Daily slots response is missing its slots array.');
                 }
-                renderCalendar(data);
+
+                if (!calendarData.dailySlots || Array.isArray(calendarData.dailySlots)) {
+                    calendarData.dailySlots = {};
+                }
+                calendarData.dailySlots[date] = dailyData.slots;
+                calendarData.selectedDate = dailyData.date || date;
+                calendarData.selectedDateSlots = dailyData.slots;
+                calendarDataByMonth.set(month, calendarData);
+                writeCalendarCache(month, calendarData);
+                renderSelectedSlots(calendarData);
+                window.translateStaticContent?.();
             } catch (error) {
+                if (requestId !== dailySlotsRequestId ||
+                    document.getElementById('calendarMonth').value !== month ||
+                    selectedCalendarDate !== date) {
+                    return;
+                }
+                console.warn('Unable to refresh daily slots.', error);
+                if (showLoading) {
+                    document.getElementById('slotList').innerHTML =
+                        '<div class="slot-empty">Reservation details are temporarily unavailable.</div>';
+                } else {
+                    document.getElementById('slotList').insertAdjacentHTML(
+                        'beforeend',
+                        '<div class="slot-empty">Could not refresh reservation details; showing saved data.</div>'
+                    );
+                }
+                window.translateStaticContent?.();
+            }
+        }
+
+        async function loadCalendar(month, date) {
+            const grid = document.getElementById('calendarDays');
+            const monthInput = document.getElementById('calendarMonth');
+            monthInput.value = month;
+
+            if (date) {
+                calendarRequestId++;
+                selectedCalendarDate = date;
+                const data = calendarDataByMonth.get(month) || readCalendarCache(month);
+                if (data) {
+                    calendarDataByMonth.set(month, data);
+                    renderCalendar(data);
+                } else {
+                    renderCalendarSkeleton(month);
+                    showSlotLoading(date);
+                }
+                const { found } = data ? getCalendarSlots(data, date) : { found: false };
+                loadDailySlots(month, date, data, !found);
+                return;
+            }
+
+            const requestId = ++calendarRequestId;
+            const cachedData = calendarDataByMonth.get(month) || readCalendarCache(month);
+            if (cachedData) {
+                calendarDataByMonth.set(month, cachedData);
+                selectedCalendarDate = getInitialCalendarDate(cachedData, month);
+                renderCalendar(cachedData);
+            } else {
+                selectedCalendarDate = '';
+                renderCalendarSkeleton(month);
+                showSlotLoading('');
+            }
+
+            let nextMonth = '';
+            let nextMonthPromise = null;
+            let nextMonthUnavailable = false;
+            if (month === currentMonth &&
+                (!cachedData || !getInitialCalendarDate(cachedData, month))) {
+                const [year, monthNumber] = month.split('-').map(Number);
+                const next = new Date(year, monthNumber, 1);
+                nextMonth = `${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, '0')}`;
+                const cachedNextMonth = calendarDataByMonth.get(nextMonth) || readCalendarCache(nextMonth);
+                if (cachedNextMonth) {
+                    calendarDataByMonth.set(nextMonth, cachedNextMonth);
+                    nextMonthPromise = Promise.resolve(cachedNextMonth);
+                } else {
+                    nextMonthPromise = fetchJson(
+                        `${calendarEndpoint}?month=${encodeURIComponent(nextMonth)}`
+                    ).then(data => {
+                        if (!Array.isArray(data.calendar)) {
+                            throw new Error('Next month response is missing its calendar array.');
+                        }
+                        calendarDataByMonth.set(nextMonth, data);
+                        writeCalendarCache(nextMonth, data);
+                        return data;
+                    }).catch(error => {
+                        console.warn('Unable to prefetch next month calendar.', error);
+                        return null;
+                    });
+                }
+            }
+
+            try {
+                let data = await fetchJson(`${calendarEndpoint}?month=${encodeURIComponent(month)}`);
+                if (requestId !== calendarRequestId) return;
+                if (!Array.isArray(data.calendar)) {
+                    throw new Error('Calendar response is missing its calendar array.');
+                }
+                calendarDataByMonth.set(month, data);
+                writeCalendarCache(month, data);
+                let displayMonth = month;
+                let initialDate = getInitialCalendarDate(data, month);
+                if (!initialDate && month === currentMonth && nextMonthPromise) {
+                    const nextData = await nextMonthPromise;
+                    if (requestId !== calendarRequestId) return;
+                    if (nextData) {
+                        displayMonth = nextMonth;
+                        data = nextData;
+                        initialDate = getInitialCalendarDate(data, displayMonth);
+                    } else {
+                        nextMonthUnavailable = true;
+                    }
+                }
+
+                monthInput.value = displayMonth;
+                selectedCalendarDate = initialDate;
+                renderCalendar(data);
+                if (nextMonthUnavailable) {
+                    document.getElementById('slotList').insertAdjacentHTML(
+                        'beforeend',
+                        '<div class="slot-empty">Unable to check next month&#39;s availability.</div>'
+                    );
+                    window.translateStaticContent?.();
+                }
+
+                if (selectedCalendarDate &&
+                    !getCalendarSlots(data, selectedCalendarDate).found) {
+                    loadDailySlots(displayMonth, selectedCalendarDate, data, true);
+                }
+            } catch (error) {
+                if (requestId !== calendarRequestId) return;
                 console.error('Unable to load calendar data.', error);
-                grid.innerHTML = '<div class="slot-empty">Unable to load the calendar.</div>';
-                document.getElementById('slotTitle').textContent = '';
-                document.getElementById('slotList').innerHTML =
-                    '<div class="slot-empty">Unable to load the calendar.</div>';
+                if (cachedData) {
+                    selectedCalendarDate = getInitialCalendarDate(cachedData, month);
+                    renderCalendar(cachedData);
+                    document.getElementById('slotList').insertAdjacentHTML(
+                        'beforeend',
+                        '<div class="slot-empty">Showing saved calendar data; it may be out of date.</div>'
+                    );
+                } else {
+                    grid.setAttribute('aria-busy', 'false');
+                    grid.querySelectorAll('.calendar-day.skeleton').forEach(day => {
+                        day.classList.remove('skeleton');
+                        day.querySelector('.calendar-skeleton-bar')?.remove();
+                    });
+                    document.getElementById('slotTitle').textContent = '';
+                    document.getElementById('slotList').innerHTML =
+                        '<div class="slot-empty">Unable to load the calendar.</div>';
+                }
                 window.translateStaticContent?.();
             }
         }
@@ -1482,11 +1682,6 @@
         const now = new Date();
         const currentMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
         document.getElementById('calendarMonth').value = currentMonth;
-
-        async function findNextAvailableMonth(startMonth) {
-            document.getElementById('calendarMonth').value = startMonth;
-            await loadCalendar(startMonth);
-        }
 
         function changeCalendarMonth(offset) {
             const input = document.getElementById('calendarMonth');

@@ -296,29 +296,29 @@
                 hi: 'आपका ब्राउज़र video टैग का समर्थन नहीं करता।'
             },
             {
-                en: '计算机工程在读，擅长结合软件工程、CAD 与制造自动化解决真实工程问题。',
+                en: 'Computer Engineering student interested in solving real-world engineering problems through software engineering, CAD, and manufacturing automation.',
                 zh: '计算机工程在读，擅长结合软件工程、CAD 与制造自动化解决真实工程问题。',
                 hi: 'कंप्यूटर इंजीनियरिंग का विद्यार्थी; सॉफ़्टवेयर इंजीनियरिंग, CAD और मैन्युफैक्चरिंग ऑटोमेशन से वास्तविक इंजीनियरिंग समस्याएँ हल करने में रुचि।'
             },
             {
-                en: '核心方向',
+                en: 'Core Focus',
                 zh: '核心方向',
                 hi: 'मुख्य विशेषज्ञताएँ'
             },
             {
-                en: '后端开发 · 工程自动化 · AI 工具',
+                en: 'Backend Development · Engineering Automation · AI Tools',
                 zh: '后端开发 · 工程自动化 · AI 工具',
                 hi: 'बैकएंड डेवलपमेंट · इंजीनियरिंग ऑटोमेशन · AI टूल्स'
             },
-            { en: '跨领域经验', zh: '跨领域经验', hi: 'बहु-विषयक अनुभव' },
+            { en: 'Cross-disciplinary Experience', zh: '跨领域经验', hi: 'बहु-विषयक अनुभव' },
             {
-                en: 'CAD 数据处理 · CATIA V5 · 软件集成',
+                en: 'CAD Data Processing · CATIA V5 · Software Integration',
                 zh: 'CAD 数据处理 · CATIA V5 · 软件集成',
                 hi: 'CAD डेटा प्रोसेसिंग · CATIA V5 · सॉफ़्टवेयर इंटीग्रेशन'
             },
-            { en: '教育背景', zh: '教育背景', hi: 'शिक्षा' },
+            { en: 'Education', zh: '教育背景', hi: 'शिक्षा' },
             { en: 'BASc Computer Engineering', zh: '计算机工程学士（BASc）', hi: 'BASc कंप्यूटर इंजीनियरिंग' },
-            { en: '工作地点', zh: '工作地点', hi: 'कार्य स्थान' },
+            { en: 'Location', zh: '工作地点', hi: 'कार्य स्थान' },
             { en: 'Waterloo, Ontario, Canada', zh: '加拿大安大略省滑铁卢', hi: 'वाटरलू, ओंटारियो, कनाडा' },
             {
                 en: 'KnowYi Technologies Inc. · Full-stack Engineer',
@@ -328,10 +328,11 @@
             {
                 en: '2026.04 — Present · Remote',
                 zh: '2026.04 — 至今 · 远程',
-                hi: '2026.04 — वर्तमान · दूरस्थ'
+                hi: '2026.04 — वर्तमान · दूरस्थ',
+                source: '2026.04 — 至今 · Remote'
             },
             {
-                en: '参与 CAD 自动化早期探索，测试复杂 STEP 模型、整理与验证数据集，并使用 Git 协作交付。',
+                en: 'Contributed to early CAD automation work by testing complex STEP models, organizing and validating datasets, and collaborating on delivery with Git.',
                 zh: '参与 CAD 自动化早期探索，测试复杂 STEP 模型、整理与验证数据集，并使用 Git 协作交付。',
                 hi: 'CAD ऑटोमेशन के शुरुआती कार्य में योगदान दिया; जटिल STEP मॉडल का परीक्षण किया, डेटासेट व्यवस्थित और सत्यापित किए, तथा Git के साथ सहयोगी डिलीवरी की।'
             },
@@ -341,7 +342,7 @@
                 hi: 'RP Technology Limited · इंजीनियरिंग इंटर्न'
             },
             {
-                en: '基于技术图纸完成 CATIA V5 参数化与装配建模，并开发 Visual Studio CATIA 插件及宏流程，面向客户需求自动化工程工作。',
+                en: 'Created CATIA V5 parametric and assembly models from technical drawings, and developed Visual Studio CATIA add-ins and macro workflows to automate engineering tasks for client needs.',
                 zh: '基于技术图纸完成 CATIA V5 参数化与装配建模，并开发 Visual Studio CATIA 插件及宏流程，面向客户需求自动化工程工作。',
                 hi: 'तकनीकी ड्रॉइंग के आधार पर CATIA V5 पैरामीट्रिक और असेंबली मॉडल बनाए; ग्राहक की ज़रूरतों के अनुसार इंजीनियरिंग कार्यों को स्वचालित करने के लिए Visual Studio CATIA ऐड-इन और मैक्रो वर्कफ़्लो विकसित किए।'
             },
@@ -356,6 +357,26 @@
             { en: 'Images unavailable.', zh: '暂时无法加载图片。', hi: 'तस्वीरें उपलब्ध नहीं हैं।' },
             { en: 'No notice available', zh: '暂无公告', hi: 'कोई सूचना उपलब्ध नहीं है' },
             { en: 'Notice unavailable.', zh: '公告暂时无法获取。', hi: 'सूचना उपलब्ध नहीं है।' },
+            {
+                en: "Unable to check next month's availability.",
+                zh: '暂时无法检查下个月的可预约情况。',
+                hi: 'अगले महीने की उपलब्धता जाँची नहीं जा सकी।'
+            },
+            {
+                en: 'Showing saved calendar data; it may be out of date.',
+                zh: '正在显示缓存的日历数据，内容可能已过期。',
+                hi: 'सहेजा गया कैलेंडर दिखाया जा रहा है; जानकारी पुरानी हो सकती है।'
+            },
+            {
+                en: 'Reservation details are temporarily unavailable.',
+                zh: '暂时无法获取预约详情。',
+                hi: 'बुकिंग विवरण फ़िलहाल उपलब्ध नहीं हैं।'
+            },
+            {
+                en: 'Could not refresh reservation details; showing saved data.',
+                zh: '无法刷新预约详情，正在显示缓存数据。',
+                hi: 'बुकिंग विवरण रीफ़्रेश नहीं हो सके; सहेजा गया डेटा दिखाया जा रहा है।'
+            },
             {
                 en: 'Document list is temporarily unavailable.',
                 zh: '文档列表暂时无法读取，请稍后再试',
