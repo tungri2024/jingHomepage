@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sissie | CAD Design</title>
-    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://unpkg.com/lucide@latest" defer></script>
     <style>
         :root {
             --primary-blue: #3b82f6;
@@ -201,7 +201,7 @@
             <!-- Project 1: Terminator Robot -->
             <div class="cad-card" onclick="openModal(this)">
                 <div class="card-image">
-                    <img src="asset/1.png" alt="Humanoid Robot Design" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
+                    <img src="asset/1.png" alt="Humanoid Robot Design" loading="lazy" decoding="async" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
                     <i data-lucide="bot" size="48" style="opacity: 0.2; display:none"></i>
                 </div>
                 <div class="card-content">
@@ -217,7 +217,7 @@
             <!-- Project 2: Tank -->
             <div class="cad-card" onclick="openModal(this)">
                 <div class="card-image">
-                    <img src="asset/2.png" alt="Armored Vehicle Design" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
+                    <img src="asset/2.png" alt="Armored Vehicle Design" loading="lazy" decoding="async" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
                     <i data-lucide="shield" size="48" style="opacity: 0.2; display:none"></i>
                 </div>
                 <div class="card-content">
@@ -233,7 +233,7 @@
             <!-- Project 3: BMW Car -->
             <div class="cad-card" onclick="openModal(this)">
                 <div class="card-image">
-                    <img src="asset/3.png" alt="Automotive Surface Design" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
+                    <img src="asset/3.png" alt="Automotive Surface Design" loading="lazy" decoding="async" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
                     <i data-lucide="car" size="48" style="opacity: 0.2; display:none"></i>
                 </div>
                 <div class="card-content">
@@ -249,7 +249,7 @@
             <!-- Project 4: Public Seating -->
             <div class="cad-card" onclick="openModal(this)">
                 <div class="card-image">
-                    <img src="asset/4.png" alt="Industrial Furniture Design" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
+                    <img src="asset/4.png" alt="Industrial Furniture Design" loading="lazy" decoding="async" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
                     <i data-lucide="armchair" size="48" style="opacity: 0.2; display:none"></i>
                 </div>
                 <div class="card-content">
@@ -265,7 +265,7 @@
             <!-- Project 5: Supercar -->
             <div class="cad-card" onclick="openModal(this)">
                 <div class="card-image">
-                    <img src="asset/5.png" alt="Supercar Aerodynamics" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
+                    <img src="asset/5.png" alt="Supercar Aerodynamics" loading="lazy" decoding="async" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
                     <i data-lucide="zap" size="48" style="opacity: 0.2; display:none"></i>
                 </div>
                 <div class="card-content">
@@ -281,7 +281,7 @@
             <!-- Project 6: Fighter Jet -->
             <div class="cad-card" onclick="openModal(this)">
                 <div class="card-image">
-                    <img src="asset/6.png" alt="Aerospace Engineering" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
+                    <img src="asset/6.png" alt="Aerospace Engineering" loading="lazy" decoding="async" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
                     <i data-lucide="plane" size="48" style="opacity: 0.2; display:none"></i>
                 </div>
                 <div class="card-content">
@@ -314,7 +314,14 @@
     </div>
 
     <script>
-        lucide.createIcons();
+        function renderIconsWhenReady() {
+            if (window.lucide) {
+                window.lucide.createIcons();
+            } else if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', renderIconsWhenReady, { once: true });
+            }
+        }
+        renderIconsWhenReady();
 
         /**
          * Opens the lightbox modal and populates it with card data

@@ -8,6 +8,7 @@
     <meta name="keywords" content="Sissie Qu, Waterloo Sissie Qu, University of Waterloo Sissie Qu, Computer Engineering, CAD, CATIA V5, manufacturing automation, backend development, AI tooling, Waterloo engineering student">
     <meta name="author" content="Sissie Qu">
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+    <link rel="preconnect" href="https://rv.fujimino.fyi" crossorigin>
     <link rel="canonical" href="https://sissiequ.fujimino.fyi/">
     <link rel="sitemap" type="application/xml" title="Sitemap" href="https://sissiequ.fujimino.fyi/sitemap.xml">
     <meta property="og:type" content="profile">
@@ -63,7 +64,7 @@
       }
     }
     </script>
-    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://unpkg.com/lucide@latest" defer></script>
     <style>
         :root {
             --primary-blue: #3b82f6;
@@ -631,6 +632,32 @@
             flex-direction: column;
             gap: 8px;
         }
+        .calendar-api-loading {
+            grid-column: 1 / -1;
+            min-height: 320px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 11px;
+            color: var(--text-dim);
+        }
+        .slot-api-loading {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .api-spinner {
+            width: 20px;
+            height: 20px;
+            flex: 0 0 auto;
+            border: 2px solid rgba(147, 197, 253, 0.2);
+            border-top-color: #60a5fa;
+            border-radius: 50%;
+            animation: api-spin 0.8s linear infinite;
+        }
+        @keyframes api-spin {
+            to { transform: rotate(360deg); }
+        }
         .slot-item,
         .slot-empty {
             padding: 12px;
@@ -905,9 +932,10 @@
         }
         @media (prefers-reduced-motion: reduce) {
             .notice-marquee { animation-duration: 60s; }
+            .api-spinner { animation: none; }
         }
     </style>
-    <script src="language-switch.js"></script>
+    <script src="language-switch.js" defer></script>
 </head>
 <body>
     <header class="notice-header" aria-label="Activity notice">
@@ -965,7 +993,7 @@
     <div class="container">
         <header id="intro">
             <div class="profile-avatar">
-                <img src="my_avatar.jpg" alt="Sissie Qu">
+                <img src="my_avatar.jpg" alt="Sissie Qu" fetchpriority="high" decoding="async">
             </div>
 
             <h1>Sissie Qu</h1>
@@ -1068,13 +1096,19 @@
                         <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
                     </div>
                     <div class="calendar-days" id="calendarDays">
-                        <div class="slot-empty">Loading calendar...</div>
+                        <div class="calendar-api-loading" role="status" aria-live="polite">
+                            <span class="api-spinner" aria-hidden="true"></span>
+                            <span>Loading calendar...</span>
+                        </div>
                     </div>
                 </div>
                 <aside class="slot-panel" id="slotPanel">
                     <h3 id="slotTitle">Loading...</h3>
                     <div class="slot-list" id="slotList">
-                        <div class="slot-empty">Select a date.</div>
+                        <div class="slot-empty slot-api-loading" role="status" aria-live="polite">
+                            <span class="api-spinner" aria-hidden="true"></span>
+                            <span>Loading...</span>
+                        </div>
                     </div>
                 </aside>
             </div>
@@ -1095,7 +1129,7 @@
                 </div>
             </div>
             <div class="video-container">
-                <video id="demoVideo" controls poster="https://images.unsplash.com/photo-1639322537228-f710d846310a?q=80&w=1000&auto=format&fit=crop">
+                <video id="demoVideo" controls preload="none">
                     <source src="coopsync_demo.mp4" type="video/mp4">
                     Your browser does not support the video tag.
                 </video>
@@ -1115,12 +1149,12 @@
             </div>
             
             <div class="gallery-grid">
-                <div class="gallery-item" onclick="zoomImage('asset/1.png')"><img src="asset/1.png" alt="CATIA V5 Design 1"></div>
-                <div class="gallery-item" onclick="zoomImage('asset/2.png')"><img src="asset/2.png" alt="CATIA V5 Design 2"></div>
-                <div class="gallery-item" onclick="zoomImage('asset/3.png')"><img src="asset/3.png" alt="CATIA V5 Design 3"></div>
-                <div class="gallery-item" onclick="zoomImage('asset/4.png')"><img src="asset/4.png" alt="CATIA V5 Design 4"></div>
-                <div class="gallery-item" onclick="zoomImage('asset/5.png')"><img src="asset/5.png" alt="CATIA V5 Design 5"></div>
-                <div class="gallery-item" onclick="zoomImage('asset/6.png')"><img src="asset/6.png" alt="CATIA V5 Design 6"></div>
+                <div class="gallery-item" onclick="zoomImage('asset/1.png')"><img src="asset/1.png" alt="CATIA V5 Design 1" loading="lazy" decoding="async"></div>
+                <div class="gallery-item" onclick="zoomImage('asset/2.png')"><img src="asset/2.png" alt="CATIA V5 Design 2" loading="lazy" decoding="async"></div>
+                <div class="gallery-item" onclick="zoomImage('asset/3.png')"><img src="asset/3.png" alt="CATIA V5 Design 3" loading="lazy" decoding="async"></div>
+                <div class="gallery-item" onclick="zoomImage('asset/4.png')"><img src="asset/4.png" alt="CATIA V5 Design 4" loading="lazy" decoding="async"></div>
+                <div class="gallery-item" onclick="zoomImage('asset/5.png')"><img src="asset/5.png" alt="CATIA V5 Design 5" loading="lazy" decoding="async"></div>
+                <div class="gallery-item" onclick="zoomImage('asset/6.png')"><img src="asset/6.png" alt="CATIA V5 Design 6" loading="lazy" decoding="async"></div>
             </div>
         </div>
     </div>
@@ -1136,7 +1170,14 @@
     </div>
 
     <script>
-        lucide.createIcons();
+        function renderIconsWhenReady() {
+            if (window.lucide) {
+                window.lucide.createIcons();
+            } else if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', renderIconsWhenReady, { once: true });
+            }
+        }
+        renderIconsWhenReady();
 
         const menuToggle = document.getElementById('menuToggle');
         const navMenu = document.getElementById('navMenu');
@@ -1237,8 +1278,8 @@
             }
         }
 
-        const calendarEndpoint = 'https://rv.fujimino.fyi/api/public/group-activities/46/calendar';
-        const dailySlotsEndpoint = 'https://rv.fujimino.fyi/api/public/group-activities/46/daily-slots';
+        const calendarEndpoint = 'https://rv.fujimino.fyi/api/public/v2/group-activities/46/calendar';
+        const dailySlotsEndpoint = 'https://rv.fujimino.fyi/api/public/v2/group-activities/46/daily-slots';
         let selectedCalendarDate = '';
         const today = new Date();
         const todayDate =
@@ -1288,21 +1329,19 @@
             const title = document.getElementById('slotTitle');
             const list = document.getElementById('slotList');
             const date = selectedCalendarDate;
-            const activityTitle = data.activity?.title?.trim();
-            title.textContent = activityTitle
-                ? (date ? `${activityTitle} — ${date}` : activityTitle)
-                : (date ? date : '');
-
-            let slots = data.selectedDateSlots || [];
+            let slots = Array.isArray(data.selectedDateSlots) ? data.selectedDateSlots : [];
             if ((!Array.isArray(slots) || !slots.length) && Array.isArray(data.dailySlots)) {
                 slots = data.dailySlots;
             }
             if ((!Array.isArray(slots) || !slots.length) && data.dailySlots && typeof data.dailySlots === 'object') {
-                slots = Object.entries(data.dailySlots).map(([time, value]) => {
-                    if (typeof value === 'object') return { time, ...value };
-                    return { time, remaining: value };
-                });
+                const dateSlots = data.dailySlots[date];
+                slots = Array.isArray(dateSlots) ? dateSlots : [];
             }
+            const slotTitles = [...new Set(
+                slots.map(slot => slot.title?.trim()).filter(Boolean)
+            )];
+            title.textContent = date || slotTitles[0] || '';
+
             if (!Array.isArray(slots) || !slots.length) {
                 list.innerHTML = selectedCalendarDate
                     ? '<div class="slot-empty">No available time slots.</div>'
@@ -1313,16 +1352,20 @@
             list.innerHTML = slots.map(slot => {
                 const time = slot.time || slot.startTime || slot.start || slot.windowStartTime || '';
                 const endTime = slot.endTime || slot.windowEndTime || '';
-                const remaining = slot.remaining ?? slot.available ?? slot.remainingSeats ?? slot.totalRemaining;
+                const timeRange = slot.timeRange || (time && endTime ? `${time} - ${endTime}` : time);
+                const remaining = slot.remainingPeople ?? slot.remaining ?? slot.available ?? slot.remainingSeats ?? slot.totalRemaining;
                 return `
                     <div class="slot-item">
-                        <strong>${escapeHtml(time && endTime ? `${time} - ${endTime}` : (time || slot.label || 'Time slot'))}</strong>
+                        <strong>${escapeHtml(slot.title || slot.label || timeRange || '')}</strong>
+                        ${slot.title && timeRange ? `<span>${escapeHtml(timeRange)}</span>` : ''}
                         ${remaining != null ? `<span>${escapeHtml(remaining)} remaining</span>` : ''}
                     </div>
                 `;
             }).join('');
 
-            const bookingPath = data.activity?.bookingUrl || '/group-activity-booking_ja.html?activityId=46';
+            const bookingPath = slots.find(slot => slot.bookingUrl)?.bookingUrl
+                || data.activity?.bookingUrl
+                || '/group-activity-booking_ja.html?activityId=46';
             const bookingUrl = bookingPath.startsWith('http')
                 ? bookingPath
                 : `https://rv.fujimino.fyi${bookingPath}`;
@@ -1331,8 +1374,30 @@
             );
         }
 
+        function showCalendarLoading(date) {
+            const grid = document.getElementById('calendarDays');
+            const title = document.getElementById('slotTitle');
+            const list = document.getElementById('slotList');
+            if (!date) {
+                grid.innerHTML = `
+                    <div class="calendar-api-loading" role="status" aria-live="polite">
+                        <span class="api-spinner" aria-hidden="true"></span>
+                        <span>Loading calendar...</span>
+                    </div>
+                `;
+            }
+            title.textContent = date || '';
+            list.innerHTML = `
+                <div class="slot-empty slot-api-loading" role="status" aria-live="polite">
+                    <span class="api-spinner" aria-hidden="true"></span>
+                    <span>Loading...</span>
+                </div>
+            `;
+        }
+
         async function loadCalendar(month, date) {
             const grid = document.getElementById('calendarDays');
+            showCalendarLoading(date);
             const params = new URLSearchParams();
             if (month) params.set('month', month);
             if (date) params.set('date', date);
@@ -1345,11 +1410,12 @@
                             `${dailySlotsEndpoint}?date=${encodeURIComponent(date)}`
                         );
                         data.selectedDate = dailyData.date || date;
-                        data.selectedDateSlots = Array.isArray(dailyData.slots)
-                            ? dailyData.slots
-                            : [];
-                    } catch (error) {
-                        data.selectedDate = date;
+                        if (Array.isArray(dailyData.slots) &&
+                            (dailyData.slots.length || !Array.isArray(data.selectedDateSlots))) {
+                            data.selectedDateSlots = dailyData.slots;
+                        }
+                    } catch (dailySlotsError) {
+                        console.warn('Unable to load daily slots; using calendar response.', dailySlotsError);
                     }
                 }
                 if (!date) {
@@ -1379,7 +1445,11 @@
                 }
                 renderCalendar(data);
             } catch (error) {
+                console.error('Unable to load calendar data.', error);
                 grid.innerHTML = '<div class="slot-empty">Unable to load the calendar.</div>';
+                document.getElementById('slotTitle').textContent = '';
+                document.getElementById('slotList').innerHTML =
+                    '<div class="slot-empty">Unable to load the calendar.</div>';
             }
         }
 
@@ -1433,7 +1503,11 @@
             const modal = document.getElementById(id);
             modal.classList.add('active');
             if (id === 'demoModal') {
-                document.getElementById('demoVideo').play();
+                const demoVideo = document.getElementById('demoVideo');
+                if (!demoVideo.poster) {
+                    demoVideo.poster = 'https://images.unsplash.com/photo-1639322537228-f710d846310a?q=80&w=1000&auto=format&fit=crop';
+                }
+                demoVideo.play();
             }
         }
 

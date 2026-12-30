@@ -8,7 +8,6 @@
             calendar: 'Calendar',
             available: 'Available',
             today: 'Today',
-            availableMeetings: 'Available for Meetings',
             selectDate: 'Select a date.',
             noSlots: 'No available time slots.',
             selectAvailable: 'Select an available date.',
@@ -34,7 +33,6 @@
             calendar: '日历',
             available: '可预约',
             today: '今天',
-            availableMeetings: '可预约会议',
             selectDate: '请选择日期。',
             noSlots: '没有可预约时间。',
             selectAvailable: '请选择可预约日期。',
@@ -60,7 +58,6 @@
             calendar: 'कैलेंडर',
             available: 'उपलब्ध',
             today: 'आज',
-            availableMeetings: 'मीटिंग के लिए उपलब्ध',
             selectDate: 'एक तारीख चुनें।',
             noSlots: 'कोई उपलब्ध समय स्लॉट नहीं है।',
             selectAvailable: 'उपलब्ध तारीख चुनें।',
@@ -209,14 +206,6 @@
         weekdays.forEach((element, index) => {
             if (dictionary.weekday[index]) element.textContent = dictionary.weekday[index];
         });
-
-        const slotTitle = document.getElementById('slotTitle');
-        if (slotTitle) {
-            const dateMatch = slotTitle.textContent.match(/\d{4}-\d{2}-\d{2}/);
-            slotTitle.textContent = dateMatch
-                ? `${dictionary.availableMeetings} — ${dateMatch[0]}`
-                : dictionary.availableMeetings;
-        }
 
         window.dispatchEvent(new CustomEvent('languagechange', { detail: { language: lang } }));
     }

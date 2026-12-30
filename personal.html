@@ -8,6 +8,7 @@
     <meta name="keywords" content="Sissie Qu, University of Waterloo, Waterloo student, Computer Engineering, CAD, CATIA V5, manufacturing automation, full-stack engineer">
     <meta name="author" content="Sissie Qu">
     <meta name="robots" content="index, follow, max-image-preview:large">
+    <link rel="preconnect" href="https://rv.fujimino.fyi" crossorigin>
     <link rel="canonical" href="https://sissiequ.fujimino.fyi/personal.html">
     <meta property="og:type" content="profile">
     <meta property="og:title" content="Sissie Qu Personal Profile">
@@ -30,7 +31,7 @@
       }
     }
     </script>
-    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://unpkg.com/lucide@latest" defer></script>
     <style>
         :root {
             --primary-blue: #3b82f6;
@@ -266,7 +267,7 @@
             .public-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         }
     </style>
-    <script src="language-switch.js"></script>
+    <script src="language-switch.js" defer></script>
 </head>
 <body>
     <header class="notice-header">
@@ -290,7 +291,7 @@
     </nav>
     <main class="container">
         <section class="profile">
-            <div class="avatar"><img src="my_avatar.jpg" alt="Sissie Qu"></div>
+            <div class="avatar"><img src="my_avatar.jpg" alt="Sissie Qu" fetchpriority="high" decoding="async"></div>
             <h1>Sissie Qu</h1>
             <p class="subtitle">Computer Engineering @ University of Waterloo</p>
             <p class="bio">
@@ -341,7 +342,15 @@
         </section>
     </main>
     <script>
-        lucide.createIcons();
+        function renderIconsWhenReady() {
+            if (window.lucide) {
+                window.lucide.createIcons();
+            } else if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', renderIconsWhenReady, { once: true });
+            }
+        }
+        renderIconsWhenReady();
+
         const menuToggle = document.getElementById('menuToggle');
         const navMenu = document.getElementById('navMenu');
         function setMenu(open) {
@@ -368,11 +377,15 @@
         async function fetchPublicJson(url) {
             let response;
             try {
-                response = await fetch(url, { headers: { Accept: 'application/json' }, cache: 'no-store' });
+                response = await fetch(url, {
+                    headers: { Accept: 'application/json' },
+                    cache: 'no-store',
+                    signal: AbortSignal.timeout(6000)
+                });
             } catch (error) {
                 response = await fetch(
                     `https://r.jina.ai/http://${url.replace(/^https?:\/\//, '')}`,
-                    { cache: 'no-store' }
+                    { cache: 'no-store', signal: AbortSignal.timeout(6000) }
                 );
             }
             if (!response.ok) throw new Error(`HTTP ${response.status}`);
@@ -423,7 +436,7 @@
                 }
                 gallery.innerHTML = data.map(image => `
                     <a class="public-image" href="${escapeHtml(image.imageUrl)}" target="_blank" rel="noopener">
-                        <img src="${escapeHtml(image.imageUrl)}" alt="${escapeHtml(image.originalName || 'Profile image')}">
+                        <img src="${escapeHtml(image.imageUrl)}" alt="${escapeHtml(image.originalName || 'Profile image')}" loading="lazy" decoding="async">
                     </a>
                 `).join('');
             } catch (error) {

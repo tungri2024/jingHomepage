@@ -200,17 +200,17 @@
 <section class="portfolio">
     <h2>Portfolio</h2>
     <div class="gallery">
-        <img src="images/art1.jpg" alt="Artwork 1">
-        <img src="images/art2.jpg" alt="Artwork 2">
-        <img src="images/art3.jpg" alt="Artwork 3">
-        <img src="images/art4.jpg" alt="Artwork 4">
-        <img src="images/art5.jpg" alt="Artwork 5">
-        <img src="images/art6.jpg" alt="Artwork 6">
-        <img src="images/art7.jpg" alt="Artwork 7">
-        <img src="images/art8.jpg" alt="Artwork 8">
-        <img src="images/art9.jpg" alt="Artwork 9">
-        <img src="images/art10.jpg" alt="Artwork 10">
-        <img src="images/art11.jpg" alt="Artwork 11">
+        <img src="images/thumbs/art1.jpg" data-full-src="images/art1.jpg" alt="Artwork 1" loading="lazy" decoding="async">
+        <img src="images/thumbs/art2.jpg" data-full-src="images/art2.jpg" alt="Artwork 2" loading="lazy" decoding="async">
+        <img src="images/thumbs/art3.jpg" data-full-src="images/art3.jpg" alt="Artwork 3" loading="lazy" decoding="async">
+        <img src="images/thumbs/art4.jpg" data-full-src="images/art4.jpg" alt="Artwork 4" loading="lazy" decoding="async">
+        <img src="images/thumbs/art5.jpg" data-full-src="images/art5.jpg" alt="Artwork 5" loading="lazy" decoding="async">
+        <img src="images/thumbs/art6.jpg" data-full-src="images/art6.jpg" alt="Artwork 6" loading="lazy" decoding="async">
+        <img src="images/thumbs/art7.jpg" data-full-src="images/art7.jpg" alt="Artwork 7" loading="lazy" decoding="async">
+        <img src="images/thumbs/art8.jpg" data-full-src="images/art8.jpg" alt="Artwork 8" loading="lazy" decoding="async">
+        <img src="images/thumbs/art9.jpg" data-full-src="images/art9.jpg" alt="Artwork 9" loading="lazy" decoding="async">
+        <img src="images/thumbs/art10.jpg" data-full-src="images/art10.jpg" alt="Artwork 10" loading="lazy" decoding="async">
+        <img src="images/thumbs/art11.jpg" data-full-src="images/art11.jpg" alt="Artwork 11" loading="lazy" decoding="async">
     </div>
 </section>
 
@@ -286,6 +286,16 @@
             lightboxImg.src = image.src;
             lightbox.classList.add('active');
             document.body.style.overflow = 'hidden'; // Prevent background scrolling
+
+            if (image.dataset.fullSrc) {
+                const fullResolution = new Image();
+                fullResolution.onload = () => {
+                    if (lightbox.classList.contains('active') && lightboxImg.src === image.src) {
+                        lightboxImg.src = image.dataset.fullSrc;
+                    }
+                };
+                fullResolution.src = image.dataset.fullSrc;
+            }
         });
     });
 
