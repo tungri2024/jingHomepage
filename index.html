@@ -1131,7 +1131,7 @@
             <div class="video-container">
                 <video id="demoVideo" controls preload="none">
                     <source src="coopsync_demo.mp4" type="video/mp4">
-                    Your browser does not support the video tag.
+                    <span>Your browser does not support the video tag.</span>
                 </video>
             </div>
         </div>
@@ -1184,7 +1184,13 @@
 
         function setMenu(open) {
             menuToggle.setAttribute('aria-expanded', String(open));
-            menuToggle.setAttribute('aria-label', open ? 'Close navigation menu' : 'Open navigation menu');
+            const language = document.documentElement.lang;
+            const labels = language === 'zh-CN'
+                ? ['打开导航菜单', '关闭导航菜单']
+                : language === 'hi'
+                    ? ['नेविगेशन मेनू खोलें', 'नेविगेशन मेनू बंद करें']
+                    : ['Open navigation menu', 'Close navigation menu'];
+            menuToggle.setAttribute('aria-label', labels[open ? 1 : 0]);
             navMenu.classList.toggle('open', open);
         }
 
@@ -1266,6 +1272,7 @@
                 `<button class="notice-item" type="button" id="noticeTextButton">${safeText}</button>`;
             document.getElementById('noticePanelBody').textContent = text;
             document.getElementById('noticeTextButton').addEventListener('click', () => setNoticePanel(true));
+            window.translateStaticContent?.();
         }
 
         async function loadNoticeHeader() {
@@ -1274,7 +1281,7 @@
                 const data = await fetchJson(noticeUrl);
                 renderNoticeHeader(data.notice);
             } catch (error) {
-                renderNoticeHeader('hi!');
+                renderNoticeHeader('Notice unavailable.');
             }
         }
 
@@ -1323,6 +1330,7 @@
             });
 
             renderSelectedSlots(data);
+            window.translateStaticContent?.();
         }
 
         function renderSelectedSlots(data) {
@@ -1393,6 +1401,7 @@
                     <span>Loading...</span>
                 </div>
             `;
+            window.translateStaticContent?.();
         }
 
         async function loadCalendar(month, date) {
@@ -1450,10 +1459,11 @@
                 document.getElementById('slotTitle').textContent = '';
                 document.getElementById('slotList').innerHTML =
                     '<div class="slot-empty">Unable to load the calendar.</div>';
+                window.translateStaticContent?.();
             }
         }
 
-        renderNoticeHeader('hi!');
+        renderNoticeHeader('Loading notice...');
         loadNoticeHeader();
 
         const noticeClose = document.getElementById('noticeClose');

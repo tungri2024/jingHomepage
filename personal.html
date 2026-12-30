@@ -309,7 +309,7 @@
                 </div>
                 <div class="resume-item">
                     <span>教育背景</span>
-                    <strong>University of Waterloo<br>BASc Computer Engineering</strong>
+                    <strong><span>University of Waterloo</span><br><span>BASc Computer Engineering</span></strong>
                 </div>
                 <div class="resume-item">
                     <span>工作地点</span>
@@ -405,11 +405,12 @@
                 );
                 text = data.notice?.trim() || text;
             } catch (error) {
-                text = 'hi!';
+                text = 'Notice unavailable.';
             }
             const safeText = escapeHtml(text);
             marquee.innerHTML =
                 `<span class="notice-item">${safeText}</span>`;
+            window.translateStaticContent?.();
         }
 
         async function loadProfileDescription() {
@@ -422,6 +423,7 @@
             } catch (error) {
                 description.textContent = '';
             }
+            window.translateStaticContent?.();
         }
 
         async function loadProfileImages() {
@@ -432,6 +434,7 @@
                 );
                 if (!Array.isArray(data) || !data.length) {
                     gallery.innerHTML = '<div class="api-status-text">No images available.</div>';
+                    window.translateStaticContent?.();
                     return;
                 }
                 gallery.innerHTML = data.map(image => `
@@ -442,6 +445,7 @@
             } catch (error) {
                 gallery.innerHTML = '<div class="api-status-text">Images unavailable.</div>';
             }
+            window.translateStaticContent?.();
         }
 
         loadNotice();

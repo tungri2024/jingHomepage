@@ -219,7 +219,7 @@
                 const data = await response.json();
                 text = data.notice?.trim() || text;
             } catch (error) {
-                text = 'hi!';
+                text = 'Notice unavailable.';
             }
             const safeText = text
                 .replace(/&/g, '&amp;')
@@ -227,6 +227,7 @@
                 .replace(/>/g, '&gt;');
             marquee.innerHTML =
                 `<span class="notice-item">${safeText}</span>`;
+            window.translateStaticContent?.();
         }
         loadNotice();
 
@@ -285,6 +286,7 @@
                 const documents = data.documents || [];
                 if (!documents.length) {
                     grid.innerHTML = '<div class="status">暂无公开文档</div>';
+                    window.translateStaticContent?.();
                     return;
                 }
                 grid.innerHTML = documents.map(document => `
@@ -299,8 +301,10 @@
                     </article>
                 `).join('');
                 renderIconsWhenReady();
+                window.translateStaticContent?.();
             } catch (error) {
                 grid.innerHTML = '<div class="status">文档列表暂时无法读取，请稍后再试</div>';
+                window.translateStaticContent?.();
             }
         }
 

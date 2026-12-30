@@ -12,8 +12,12 @@
             noSlots: 'No available time slots.',
             selectAvailable: 'Select an available date.',
             loading: 'Loading...',
+            loadingNotice: 'Loading notice...',
+            loadingImages: 'Loading images...',
+            loadingProfile: 'Loading profile description...',
             loadingCalendar: 'Loading calendar...',
             unableCalendar: 'Unable to load the calendar.',
+            noticeUnavailable: 'Notice unavailable.',
             openBooking: 'Open booking page',
             profileGallery: 'Profile Gallery',
             publicDocuments: 'Shared Documents',
@@ -29,7 +33,7 @@
             personal: '个人介绍',
             works: '我的作品',
             documents: '文档共有',
-            notice: 'お知らせ',
+            notice: '公告',
             calendar: '日历',
             available: '可预约',
             today: '今天',
@@ -37,8 +41,12 @@
             noSlots: '没有可预约时间。',
             selectAvailable: '请选择可预约日期。',
             loading: '加载中...',
+            loadingNotice: '正在加载公告...',
+            loadingImages: '正在加载图片...',
+            loadingProfile: '正在加载个人简介...',
             loadingCalendar: '正在加载日历...',
             unableCalendar: '无法加载日历。',
+            noticeUnavailable: '公告暂时无法获取。',
             openBooking: '打开预约页面',
             profileGallery: '个人图片',
             publicDocuments: '文档共有',
@@ -62,8 +70,12 @@
             noSlots: 'कोई उपलब्ध समय स्लॉट नहीं है।',
             selectAvailable: 'उपलब्ध तारीख चुनें।',
             loading: 'लोड हो रहा है...',
+            loadingNotice: 'सूचना लोड हो रही है...',
+            loadingImages: 'तस्वीरें लोड हो रही हैं...',
+            loadingProfile: 'प्रोफ़ाइल विवरण लोड हो रहा है...',
             loadingCalendar: 'कैलेंडर लोड हो रहा है...',
             unableCalendar: 'कैलेंडर लोड नहीं हो सका।',
+            noticeUnavailable: 'सूचना उपलब्ध नहीं है।',
             openBooking: 'बुकिंग पेज खोलें',
             profileGallery: 'प्रोफ़ाइल गैलरी',
             publicDocuments: 'साझा दस्तावेज़',
@@ -170,14 +182,29 @@
             '今天': dictionary.today,
             'आज': dictionary.today,
             'Loading...': dictionary.loading,
+            '加载中...': dictionary.loading,
+            'लोड हो रहा है...': dictionary.loading,
             'Loading calendar...': dictionary.loadingCalendar,
+            '正在加载日历...': dictionary.loadingCalendar,
+            'कैलेंडर लोड हो रहा है...': dictionary.loadingCalendar,
             'Loading documents...': dictionary.loadingDocuments,
             '正在读取文档列表...': dictionary.loadingDocuments,
+            'दस्तावेज़ सूची लोड हो रही है...': dictionary.loadingDocuments,
             'Select a date.': dictionary.selectDate,
+            '请选择日期。': dictionary.selectDate,
+            'एक तारीख चुनें।': dictionary.selectDate,
             'No available time slots.': dictionary.noSlots,
+            '没有可预约时间。': dictionary.noSlots,
+            'कोई उपलब्ध समय स्लॉट नहीं है।': dictionary.noSlots,
             'Select an available date.': dictionary.selectAvailable,
+            '请选择可预约日期。': dictionary.selectAvailable,
+            'उपलब्ध तारीख चुनें।': dictionary.selectAvailable,
             'Unable to load the calendar.': dictionary.unableCalendar,
+            '无法加载日历。': dictionary.unableCalendar,
+            'कैलेंडर लोड नहीं हो सका।': dictionary.unableCalendar,
             'Open booking page': dictionary.openBooking,
+            '打开预约页面': dictionary.openBooking,
+            'बुकिंग पेज खोलें': dictionary.openBooking,
             'Profile Gallery': dictionary.profileGallery,
             '个人图片': dictionary.profileGallery,
             'प्रोफ़ाइल गैलरी': dictionary.profileGallery,
@@ -195,16 +222,222 @@
             'होम पर वापस': dictionary.backHome
         };
 
-        document.querySelectorAll('body *').forEach(element => {
-            if (element.children.length === 0) {
-                const value = element.textContent.trim();
-                if (exactMap[value]) element.textContent = exactMap[value];
+        const contentTranslations = [
+            {
+                en: 'Computer Engineering @ University of Waterloo',
+                zh: '滑铁卢大学计算机工程专业',
+                hi: 'वाटरलू विश्वविद्यालय में कंप्यूटर इंजीनियरिंग'
+            },
+            { en: '1st Place Overall', zh: '总成绩第一名', hi: 'कुल मिलाकर प्रथम स्थान' },
+            { en: '🏆 1st Place Overall', zh: '🏆 总成绩第一名', hi: '🏆 कुल मिलाकर प्रथम स्थान' },
+            { en: 'Project Captain', zh: '项目负责人', hi: 'परियोजना टीम प्रमुख' },
+            {
+                en: 'AI-driven internship matching and resume optimization platform. Led a team of 4 to victory at EngHacks 2026.',
+                zh: 'AI 驱动的实习匹配与简历优化平台。我带领 4 人团队在 EngHacks 2026 中获胜。',
+                hi: 'AI-आधारित इंटर्नशिप मैचिंग और रिज़्यूमे ऑप्टिमाइज़ेशन प्लेटफ़ॉर्म। 4 सदस्यीय टीम का नेतृत्व करके EngHacks 2026 में जीत हासिल की।'
+            },
+            { en: '1st Place @ EngHacks 2026', zh: 'EngHacks 2026 总成绩第一名', hi: 'EngHacks 2026 में प्रथम स्थान' },
+            { en: 'Mechanical Design', zh: '机械设计', hi: 'मैकेनिकल डिज़ाइन' },
+            {
+                en: 'Collaborated with 2025 Summer Intern',
+                zh: '与 2025 年暑期实习生合作',
+                hi: '2025 के ग्रीष्मकालीन इंटर्न के साथ सहयोग'
+            },
+            { en: 'Mechanical Claw Design', zh: '机械爪设计', hi: 'मैकेनिकल क्लॉ डिज़ाइन' },
+            {
+                en: 'Precision 3D modeling and stress analysis of a robotic gripper using CATIA V5.',
+                zh: '使用 CATIA V5 对机器人夹爪进行精密 3D 建模与应力分析。',
+                hi: 'CATIA V5 का उपयोग करके रोबोटिक ग्रिपर का सटीक 3D मॉडलिंग और स्ट्रेस विश्लेषण।'
+            },
+            {
+                en: 'Precision 3D modeling and stress analysis of a robotic gripper.',
+                zh: '机器人夹爪的精密 3D 建模与应力分析。',
+                hi: 'रोबोटिक ग्रिपर का सटीक 3D मॉडलिंग और स्ट्रेस विश्लेषण।'
+            },
+            { en: 'Computer Vision', zh: '计算机视觉', hi: 'कंप्यूटर विज़न' },
+            { en: 'AI Cargo Scanning System', zh: 'AI 货物扫描系统', hi: 'AI कार्गो स्कैनिंग सिस्टम' },
+            {
+                en: 'Real-time logistics detection system developed using OpenCV and Python.',
+                zh: '使用 OpenCV 和 Python 开发的实时物流检测系统。',
+                hi: 'OpenCV और Python से विकसित रियल-टाइम लॉजिस्टिक्स डिटेक्शन सिस्टम।'
+            },
+            { en: 'Game Dev', zh: '游戏开发', hi: 'गेम डेवलपमेंट' },
+            { en: '2D Platformer Game', zh: '2D 平台游戏', hi: '2D प्लेटफ़ॉर्म गेम' },
+            {
+                en: 'Unity-based WebGL game demo featuring a custom physics engine and level mechanics.',
+                zh: '基于 Unity WebGL 的游戏演示，包含自定义物理引擎和关卡机制。',
+                hi: 'कस्टम फ़िज़िक्स इंजन और लेवल मैकेनिक्स वाला Unity-आधारित WebGL गेम डेमो।'
+            },
+            {
+                en: 'Unity-based WebGL game demo featuring custom physics and level mechanics.',
+                zh: '基于 Unity WebGL 的游戏演示，包含自定义物理效果和关卡机制。',
+                hi: 'कस्टम फ़िज़िक्स और लेवल मैकेनिक्स वाला Unity-आधारित WebGL गेम डेमो।'
+            },
+            { en: 'Utility Tool', zh: '实用工具', hi: 'उपयोगिता टूल' },
+            { en: 'Grade Calculator', zh: '成绩计算器', hi: 'ग्रेड कैलकुलेटर' },
+            {
+                en: 'Academic performance tracking and projection tool tailored for UW engineering students.',
+                zh: '面向滑铁卢大学工程专业学生的学业成绩跟踪与预测工具。',
+                hi: 'UW इंजीनियरिंग छात्रों के लिए शैक्षणिक प्रदर्शन ट्रैकिंग और अनुमान टूल।'
+            },
+            {
+                en: 'Academic performance tracking and projection tool for engineering students.',
+                zh: '面向工程专业学生的学业成绩跟踪与预测工具。',
+                hi: 'इंजीनियरिंग छात्रों के लिए शैक्षणिक प्रदर्शन ट्रैकिंग और अनुमान टूल।'
+            },
+            {
+                en: 'CATIA V5 Modeling Showcase (Assisted by 2025 Summer Intern)',
+                zh: 'CATIA V5 建模展示（与 2025 年暑期实习生合作）',
+                hi: 'CATIA V5 मॉडलिंग प्रस्तुति (2025 के ग्रीष्मकालीन इंटर्न के सहयोग से)'
+            },
+            {
+                en: 'Your browser does not support the video tag.',
+                zh: '你的浏览器不支持 video 视频标签。',
+                hi: 'आपका ब्राउज़र video टैग का समर्थन नहीं करता।'
+            },
+            {
+                en: '计算机工程在读，擅长结合软件工程、CAD 与制造自动化解决真实工程问题。',
+                zh: '计算机工程在读，擅长结合软件工程、CAD 与制造自动化解决真实工程问题。',
+                hi: 'कंप्यूटर इंजीनियरिंग का विद्यार्थी; सॉफ़्टवेयर इंजीनियरिंग, CAD और मैन्युफैक्चरिंग ऑटोमेशन से वास्तविक इंजीनियरिंग समस्याएँ हल करने में रुचि।'
+            },
+            {
+                en: '核心方向',
+                zh: '核心方向',
+                hi: 'मुख्य विशेषज्ञताएँ'
+            },
+            {
+                en: '后端开发 · 工程自动化 · AI 工具',
+                zh: '后端开发 · 工程自动化 · AI 工具',
+                hi: 'बैकएंड डेवलपमेंट · इंजीनियरिंग ऑटोमेशन · AI टूल्स'
+            },
+            { en: '跨领域经验', zh: '跨领域经验', hi: 'बहु-विषयक अनुभव' },
+            {
+                en: 'CAD 数据处理 · CATIA V5 · 软件集成',
+                zh: 'CAD 数据处理 · CATIA V5 · 软件集成',
+                hi: 'CAD डेटा प्रोसेसिंग · CATIA V5 · सॉफ़्टवेयर इंटीग्रेशन'
+            },
+            { en: '教育背景', zh: '教育背景', hi: 'शिक्षा' },
+            { en: 'BASc Computer Engineering', zh: '计算机工程学士（BASc）', hi: 'BASc कंप्यूटर इंजीनियरिंग' },
+            { en: '工作地点', zh: '工作地点', hi: 'कार्य स्थान' },
+            { en: 'Waterloo, Ontario, Canada', zh: '加拿大安大略省滑铁卢', hi: 'वाटरलू, ओंटारियो, कनाडा' },
+            {
+                en: 'KnowYi Technologies Inc. · Full-stack Engineer',
+                zh: 'KnowYi Technologies Inc. · 全栈工程师',
+                hi: 'KnowYi Technologies Inc. · फुल-स्टैक इंजीनियर'
+            },
+            {
+                en: '2026.04 — Present · Remote',
+                zh: '2026.04 — 至今 · 远程',
+                hi: '2026.04 — वर्तमान · दूरस्थ'
+            },
+            {
+                en: '参与 CAD 自动化早期探索，测试复杂 STEP 模型、整理与验证数据集，并使用 Git 协作交付。',
+                zh: '参与 CAD 自动化早期探索，测试复杂 STEP 模型、整理与验证数据集，并使用 Git 协作交付。',
+                hi: 'CAD ऑटोमेशन के शुरुआती कार्य में योगदान दिया; जटिल STEP मॉडल का परीक्षण किया, डेटासेट व्यवस्थित और सत्यापित किए, तथा Git के साथ सहयोगी डिलीवरी की।'
+            },
+            {
+                en: 'RP Technology Limited · Engineer Intern',
+                zh: 'RP Technology Limited · 工程实习生',
+                hi: 'RP Technology Limited · इंजीनियरिंग इंटर्न'
+            },
+            {
+                en: '基于技术图纸完成 CATIA V5 参数化与装配建模，并开发 Visual Studio CATIA 插件及宏流程，面向客户需求自动化工程工作。',
+                zh: '基于技术图纸完成 CATIA V5 参数化与装配建模，并开发 Visual Studio CATIA 插件及宏流程，面向客户需求自动化工程工作。',
+                hi: 'तकनीकी ड्रॉइंग के आधार पर CATIA V5 पैरामीट्रिक और असेंबली मॉडल बनाए; ग्राहक की ज़रूरतों के अनुसार इंजीनियरिंग कार्यों को स्वचालित करने के लिए Visual Studio CATIA ऐड-इन और मैक्रो वर्कफ़्लो विकसित किए।'
+            },
+            { en: 'Email', zh: '邮箱', hi: 'ईमेल' },
+            { en: 'LinkedIn', zh: '领英', hi: 'लिंक्डइन' },
+            { en: 'GitHub', zh: 'GitHub', hi: 'गिटहब' },
+            { en: 'Notice', zh: '公告', hi: 'सूचना', ja: 'お知らせ' },
+            { en: 'Loading notice...', zh: '正在加载公告...', hi: 'सूचना लोड हो रही है...' },
+            { en: 'Loading images...', zh: '正在加载图片...', hi: 'तस्वीरें लोड हो रही हैं...' },
+            { en: 'Loading profile description...', zh: '正在加载个人简介...', hi: 'प्रोफ़ाइल विवरण लोड हो रहा है...' },
+            { en: 'No images available.', zh: '暂无图片。', hi: 'कोई तस्वीर उपलब्ध नहीं है।' },
+            { en: 'Images unavailable.', zh: '暂时无法加载图片。', hi: 'तस्वीरें उपलब्ध नहीं हैं।' },
+            { en: 'No notice available', zh: '暂无公告', hi: 'कोई सूचना उपलब्ध नहीं है' },
+            { en: 'Notice unavailable.', zh: '公告暂时无法获取。', hi: 'सूचना उपलब्ध नहीं है।' },
+            {
+                en: 'Document list is temporarily unavailable.',
+                zh: '文档列表暂时无法读取，请稍后再试',
+                hi: 'दस्तावेज़ सूची अभी उपलब्ध नहीं है'
+            },
+            { en: '公开文档', zh: '公开文档', hi: 'सार्वजनिक दस्तावेज़' },
+            { en: 'Today · Available', zh: '今天 · 可预约', hi: 'आज · उपलब्ध' }
+        ];
+        contentTranslations.forEach(translation => {
+            const localized = translation[lang] || translation.en;
+            Object.values(translation).forEach(phrase => {
+                exactMap[phrase] = localized;
+            });
+        });
+
+        const translateStaticContent = () => {
+            document.querySelectorAll('body *').forEach(element => {
+                if (element.children.length === 0) {
+                    const value = element.textContent.trim();
+                    const remainingMatch = value.match(/^(?:(\d+) remaining|剩余 (\d+) 人|(\d+) स्थान शेष)$/);
+                    if (remainingMatch) {
+                        const count = remainingMatch[1] || remainingMatch[2] || remainingMatch[3];
+                        element.textContent = lang === 'zh'
+                            ? `剩余 ${count} 人`
+                            : lang === 'hi'
+                                ? `${count} स्थान शेष`
+                                : `${count} remaining`;
+                    } else if (Object.prototype.hasOwnProperty.call(exactMap, value)) {
+                        element.textContent = exactMap[value];
+                    }
+                }
+            });
+
+            const weekdays = document.querySelectorAll('.calendar-weekdays span');
+            weekdays.forEach((element, index) => {
+                if (dictionary.weekday[index]) element.textContent = dictionary.weekday[index];
+            });
+        };
+        window.translateStaticContent = translateStaticContent;
+        translateStaticContent();
+
+        const attributeTranslations = [
+            { en: 'Open navigation menu', zh: '打开导航菜单', hi: 'नेविगेशन मेनू खोलें' },
+            { en: 'Close navigation menu', zh: '关闭导航菜单', hi: 'नेविगेशन मेनू बंद करें' },
+            { en: 'Main navigation', zh: '主导航', hi: 'मुख्य नेविगेशन' },
+            { en: 'Page sections', zh: '页面导航', hi: 'पेज अनुभाग' },
+            { en: 'Activity notice', zh: '活动公告', hi: 'गतिविधि सूचना' },
+            { en: 'Notice', zh: '公告', hi: 'सूचना' },
+            { en: 'Language', zh: '语言', hi: 'भाषा' },
+            { en: 'Choose language', zh: '选择语言', hi: 'भाषा चुनें' },
+            { en: 'Close notice', zh: '关闭公告', hi: 'सूचना बंद करें' },
+            { en: 'Close notice bar', zh: '关闭公告栏', hi: 'सूचना बार बंद करें' },
+            { en: 'Previous month', zh: '上个月', hi: 'पिछला महीना' },
+            { en: 'Next month', zh: '下个月', hi: 'अगला महीना' },
+            { en: 'Month', zh: '月份', hi: 'महीना', ja: '対象月' },
+            { en: 'Sissie Qu home', zh: 'Sissie Qu 首页', hi: 'Sissie Qu होम' }
+        ];
+        const attributeMap = {};
+        attributeTranslations.forEach(translation => {
+            const localized = translation[lang] || translation.en;
+            Object.values(translation).forEach(phrase => {
+                attributeMap[phrase] = localized;
+            });
+        });
+        document.querySelectorAll('[aria-label]').forEach(element => {
+            const value = element.getAttribute('aria-label');
+            if (Object.prototype.hasOwnProperty.call(attributeMap, value)) {
+                element.setAttribute('aria-label', attributeMap[value]);
             }
         });
 
-        const weekdays = document.querySelectorAll('.calendar-weekdays span');
-        weekdays.forEach((element, index) => {
-            if (dictionary.weekday[index]) element.textContent = dictionary.weekday[index];
+        document.querySelectorAll('img[alt]').forEach(image => {
+            const match = image.alt.match(/^(?:CATIA V5 Design|CATIA V5 设计图|CATIA V5 डिज़ाइन) (\d+)$/);
+            if (match) {
+                image.alt = lang === 'zh'
+                    ? `CATIA V5 设计图 ${match[1]}`
+                    : lang === 'hi'
+                        ? `CATIA V5 डिज़ाइन ${match[1]}`
+                        : `CATIA V5 Design ${match[1]}`;
+            } else if (['Zoomed View', '放大图片', 'विस्तृत दृश्य'].includes(image.alt)) {
+                image.alt = lang === 'zh' ? '放大图片' : lang === 'hi' ? 'विस्तृत दृश्य' : 'Zoomed View';
+            }
         });
 
         window.dispatchEvent(new CustomEvent('languagechange', { detail: { language: lang } }));
