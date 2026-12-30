@@ -374,26 +374,56 @@
                 .replace(/'/g, '&#039;');
         }
 
-        async function fetchPublicJson(url) {
-            let response;
+        function parseApiJsonText(text) {
             try {
-                response = await fetch(url, {
-                    headers: { Accept: 'application/json' },
-                    cache: 'no-store',
-                    signal: AbortSignal.timeout(6000)
-                });
+                return JSON.parse(text);
             } catch (error) {
-                response = await fetch(
+                const match = text.match(/(\{[\s\S]*\}|\[[\s\S]*\])/);
+                if (!match) throw new Error('API response is not JSON');
+                return JSON.parse(match[0]);
+            }
+        }
+
+        async function fetchWithTimeout(url, options, timeoutMs) {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), timeoutMs);
+            try {
+                return await fetch(url, { ...options, signal: controller.signal });
+            } finally {
+                clearTimeout(timer);
+            }
+        }
+
+        async function fetchPublicJson(url) {
+            const directOptions = { headers: { Accept: 'application/json' }, cache: 'no-store' };
+            let response = null;
+            let lastError = null;
+
+            for (let attempt = 0; attempt < 2; attempt++) {
+                try {
+                    response = await fetchWithTimeout(url, directOptions, 25000);
+                    if (response.ok || response.status < 500) break;
+                    lastError = new Error(`HTTP ${response.status}`);
+                } catch (error) {
+                    lastError = error;
+                }
+                if (attempt === 0) {
+                    await new Promise(resolve => setTimeout(resolve, 1000));
+                }
+            }
+
+            if (!response || (!response.ok && response.status >= 500)) {
+                response = await fetchWithTimeout(
                     `https://r.jina.ai/http://${url.replace(/^https?:\/\//, '')}`,
-                    { cache: 'no-store', signal: AbortSignal.timeout(6000) }
+                    { cache: 'no-store' },
+                    15000
                 );
             }
-            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+            if (!response.ok) throw lastError || new Error(`HTTP ${response.status}`);
             const contentType = response.headers.get('content-type') || '';
             if (contentType.includes('application/json')) return response.json();
-            const text = await response.text();
-            const jsonMatch = text.match(/\{[\s\S]*\}/);
-            return jsonMatch ? JSON.parse(jsonMatch[0]) : JSON.parse(text);
+            return parseApiJsonText(await response.text());
         }
 
         async function loadNotice() {

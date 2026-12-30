@@ -208,15 +208,63 @@
         }
         renderIconsWhenReady();
 
+        function parseApiJsonText(text) {
+            try {
+                return JSON.parse(text);
+            } catch (error) {
+                const match = text.match(/(\{[\s\S]*\}|\[[\s\S]*\])/);
+                if (!match) throw new Error('API response is not JSON');
+                return JSON.parse(match[0]);
+            }
+        }
+
+        async function fetchWithTimeout(url, options, timeoutMs) {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), timeoutMs);
+            try {
+                return await fetch(url, { ...options, signal: controller.signal });
+            } finally {
+                clearTimeout(timer);
+            }
+        }
+
+        async function fetchPublicJson(url) {
+            const directOptions = { headers: { Accept: 'application/json' }, cache: 'no-store' };
+            let response = null;
+            let lastError = null;
+
+            for (let attempt = 0; attempt < 2; attempt++) {
+                try {
+                    response = await fetchWithTimeout(url, directOptions, 25000);
+                    if (response.ok || response.status < 500) break;
+                    lastError = new Error(`HTTP ${response.status}`);
+                } catch (error) {
+                    lastError = error;
+                }
+                if (attempt === 0) {
+                    await new Promise(resolve => setTimeout(resolve, 1000));
+                }
+            }
+
+            if (!response || (!response.ok && response.status >= 500)) {
+                response = await fetchWithTimeout(
+                    `https://r.jina.ai/http://${url.replace(/^https?:\/\//, '')}`,
+                    { cache: 'no-store' },
+                    15000
+                );
+            }
+
+            if (!response.ok) throw lastError || new Error(`HTTP ${response.status}`);
+            const contentType = response.headers.get('content-type') || '';
+            if (contentType.includes('application/json')) return response.json();
+            return parseApiJsonText(await response.text());
+        }
+
         async function loadNotice() {
             const marquee = document.getElementById('noticeMarquee');
             let text = 'No notice available';
             try {
-                const response = await fetch('https://rv.fujimino.fyi/api/public/group-activities/46/notice', {
-                    signal: AbortSignal.timeout(6000)
-                });
-                if (!response.ok) throw new Error();
-                const data = await response.json();
+                const data = await fetchPublicJson('https://rv.fujimino.fyi/api/public/group-activities/46/notice');
                 text = data.notice?.trim() || text;
             } catch (error) {
                 text = 'Notice unavailable.';
@@ -257,31 +305,7 @@
         async function fetchDocuments() {
             const grid = document.getElementById('documentGrid');
             try {
-                let response;
-                try {
-                    response = await fetch(endpoint, {
-                        headers: { Accept: 'application/json' },
-                        cache: 'no-store',
-                        signal: AbortSignal.timeout(6000)
-                    });
-                } catch (error) {
-                    const proxy = 'https://r.jina.ai/http://' + endpoint.replace(/^https?:\/\//, '');
-                    response = await fetch(proxy, {
-                        cache: 'no-store',
-                        signal: AbortSignal.timeout(6000)
-                    });
-                }
-                if (!response.ok) throw new Error(`HTTP ${response.status}`);
-
-                const contentType = response.headers.get('content-type') || '';
-                let data;
-                if (contentType.includes('application/json')) {
-                    data = await response.json();
-                } else {
-                    const text = await response.text();
-                    const jsonMatch = text.match(/\{[\s\S]*\}/);
-                    data = jsonMatch ? JSON.parse(jsonMatch[0]) : JSON.parse(text);
-                }
+                const data = await fetchPublicJson(endpoint);
 
                 const documents = data.documents || [];
                 if (!documents.length) {
